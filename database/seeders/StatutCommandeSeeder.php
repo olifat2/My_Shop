@@ -13,11 +13,8 @@ class StatutCommandeSeeder extends Seeder
      */
     public function run()
     {
-        StatutCommande::insert([
-            ['nom' => 'en_attente'],
-            ['nom' => 'payee'],
-            ['nom' => 'annulee'],
-            ['nom' => 'livree'],
-        ]);
+        foreach (['en_attente', 'payee', 'annulee', 'livree'] as $status) {
+            StatutCommande::updateOrCreate(['nom' => $status]);
+        }
     }
 }

@@ -9,10 +9,12 @@ class HomeController extends Controller
 {
     public function showAccueilScreen()
     {
-        $latestProducts = Product::with(['mecheExtension', 'produitCapillaire'])->get();
-        
-        // Filtrer les produits avec stock >= 10 pour les mettre en vedette
-        $highItems = collect($latestProducts)->filter(fn($p) => $p->stock->sum('quantite') >= 10);
+        $latestProducts = Product::where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->get();
+
+        // Filtrer les produits disponibles pour les mettre en vedette
+        $highItems = collect($latestProducts)->filter(fn($p) => $p->stockQuantity() >= 10);
 
         return view('home', compact(
             'highItems'
@@ -22,7 +24,9 @@ class HomeController extends Controller
     // Catalogue complet
     public function listProducts()
     {
-        $products = Product::with(['mecheExtension', 'produitCapillaire'])->get();
+        $products = Product::where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->get();
         return view('client.products.index', compact('products'));
     }
 

@@ -10,22 +10,11 @@ use App\Models\Admin;
 return new class extends Migration {
     public function up(): void
     {
-        $users = User::all();
-
-        foreach ($users as $user) {
-            if ($user->role === 'client' && !$user->client) {
-                Client::create(['user_id' => $user->id]);
-            }
-            if ($user->role === 'admin' && !$user->admin) {
-                Admin::create(['user_id' => $user->id]);
-            }
-        }
+        // La synchronisation des profils est gérée uniquement par le seeder.
     }
 
     public function down(): void
     {
-        // Si rollback, supprime tous les clients et admins liés
-        Client::truncate();
-        Admin::truncate();
+        // Aucun changement de schéma à annuler pour cette migration historique.
     }
 };

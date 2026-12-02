@@ -73,6 +73,16 @@
                         <span class="error-text">{{ $message }}</span>
                         @enderror
                     </div>
+
+                    <!-- Téléphone -->
+                    <div class="form-group">
+                        <label for="phone">Téléphone</label>
+                        <input type="tel" name="phone" id="phone" value="{{ old('phone') }}" placeholder="Ex. 00 00 00 00"
+                            class="form-control @error('phone') is-invalid @enderror">
+                        @error('phone')
+                        <span class="error-text">{{ $message }}</span>
+                        @enderror
+                    </div>
                 </div>
 
                 <!-- Bouton submit -->

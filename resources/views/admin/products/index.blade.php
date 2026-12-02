@@ -53,7 +53,7 @@
             </thead>
             <tbody>
                 @forelse($products as $product)
-                @php $qty = $product->stock->sum('quantite'); @endphp
+                @php $qty = $product->stockQuantity(); @endphp
                 <tr
                     data-name="{{
                         strtolower($product->categorie === 'produit_capillaire'
@@ -61,7 +61,7 @@
                             : $product->mecheExtension->style)
                     }}"
                     data-category="{{ $product->categorie }}"
-                    data-stock="{{ $product->stock->sum('quantite') }}">
+                    data-stock="{{ $qty }}">
                     <td data-label="#">{{ $loop->iteration }}</td>
                     <td data-label="Produit">
                         {{

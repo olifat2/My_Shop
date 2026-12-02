@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Client;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\DB;
 
 class AdminClientController extends Controller
 {
@@ -37,6 +39,37 @@ class AdminClientController extends Controller
     public function create()
     {
         return view('admin.clients.create');
+    }
+
+    /**
+     * Stocker un nouveau client
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'firstname' => ['required', 'string', 'max:255'],
+            'lastname' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'firstname' => $validated['firstname'],
+                'lastname' => $validated['lastname'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'password' => $validated['password'],
+                'role' => 'client',
+                'email_verified_at' => now(),
+            ]);
+
+            Client::create(['user_id' => $user->id]);
+        });
+
+        return redirect()->route('admin.clients.index')
+            ->with('success', 'Client ajouté avec succès.');
     }
 
     /**

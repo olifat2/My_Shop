@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use Illuminate\Http\Request;
-use App\Models\Order;
 use App\Models\StatutCommande;
+use App\Models\Product;
+use App\Services\StockService;
+use Illuminate\Support\Facades\DB;
 
 class AdminOrderController extends Controller
 {
@@ -30,16 +32,41 @@ class AdminOrderController extends Controller
     // Mise à jour du statut
     public function updateStatus(Request $request, $orderId)
     {
-        $order = Commande::findOrFail($orderId);
-
-        $request->validate([
+        $validated = $request->validate([
             'status' => 'required|exists:statut_commandes,id',
         ]);
 
-        $order->statut_id = $request->status;
-        $order->save();
+        DB::transaction(function () use ($validated, $orderId) {
+            $order = Commande::query()->with('items')->lockForUpdate()->findOrFail($orderId);
+            $newStatus = StatutCommande::findOrFail($validated['status']);
+            $currentStatus = $order->statut;
 
-        // Redirection ou réponse AJAX possible
+            if ($currentStatus && $currentStatus->nom === 'annulee' && $newStatus->nom === 'annulee') {
+                return;
+            }
+
+            $order->statut_id = $newStatus->id;
+            $order->save();
+
+            if ($newStatus->nom === 'annulee' && (!$currentStatus || $currentStatus->nom !== 'annulee')) {
+                $stockService = app(StockService::class);
+
+                foreach ($order->items as $item) {
+                    $product = Product::query()->lockForUpdate()->findOrFail($item->product_id);
+                    $stockService->move(
+                        $product,
+                        (int) $item->quantity,
+                        'cancel_sale',
+                        [
+                            'reason' => 'Annulation de la commande',
+                            'reference' => $order->reference,
+                            'user_id' => auth()->id(),
+                        ]
+                    );
+                }
+            }
+        });
+
         return redirect()->back()->with('success', 'Statut de la commande mis à jour.');
     }
 }

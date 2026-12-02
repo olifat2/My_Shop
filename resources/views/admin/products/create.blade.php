@@ -42,13 +42,30 @@
                     </div>
 
                     <div class="item-product">
-                        <label for="prix_unitaire">Prix unitaire (FCFA) :</label>
-                        <input type="number" name="prix_unitaire" id="prix_unitaire" required>
+                        <label for="sku">Référence / SKU :</label>
+                        <input type="text" name="sku" id="sku" maxlength="100">
                     </div>
 
                     <div class="item-product">
-                        <label for="quantite">Quantité en stock :</label>
-                        <input type="number" name="quantite" id="quantite" min="0" required>
+                        <label for="prix_achat">Prix d’achat (FCFA) :</label>
+                        <input type="number" name="prix_achat" id="prix_achat" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="item-product">
+                        <label for="prix_unitaire">Prix de vente (FCFA) :</label>
+                        <input type="number" name="prix_unitaire" id="prix_unitaire" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="item-product">
+                        <label for="stock_minimum">Seuil d’alerte stock :</label>
+                        <input type="number" name="stock_minimum" id="stock_minimum" min="0" value="0" required>
+                    </div>
+
+                    <div class="item-product">
+                        <label>
+                            <input type="checkbox" name="actif" value="1" checked>
+                            Produit actif et vendable
+                        </label>
                     </div>
                 </div>
 

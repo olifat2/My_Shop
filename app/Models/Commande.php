@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Commande extends Model
 {
     protected $table = 'commandes';
-    protected $fillable = ['client_id', 'statut_id', 'total'];
+    protected $fillable = ['reference', 'client_id', 'statut_id', 'total'];
 
     public function client()
     {

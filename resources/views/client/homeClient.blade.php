@@ -160,12 +160,12 @@
                 </div>
             </article>
             @empty
-            <p>Aucun produit</p>
+            <p>Aucun produit n'est disponible pour le moment. Nous vous assurons de leur disponibilité dans les plus brefs délais.</p>
             @endforelse
         </div>
 
         <div class="view-all-container">
-            <a href="{{ route('catalogue') }}" class="btn btn-primary" aria-label="Voir tous les produits">Voir tous les produits</a>
+            <a href="{{ route('client.index') }}" class="btn btn-primary" aria-label="Voir tous les produits">Voir tous les produits</a>
         </div>
     </div>
 </section>

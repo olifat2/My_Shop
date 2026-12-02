@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Client;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,22 +14,34 @@ class AuthenticationTest extends TestCase
 
     public function test_login_screen_can_be_rendered(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertStatus(200);
+        $this->get('/login')->assertOk();
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_client_can_authenticate(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'client']);
+        Client::create(['user_id' => $user->id]);
 
         $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'password',
         ]);
 
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('client.accueil'));
+    }
+
+    public function test_seeded_admin_can_authenticate(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->post('/login', [
+            'email' => env('ADMIN_EMAIL') ?: 'admin@myshop.local',
+            'password' => env('ADMIN_PASSWORD') ?: 'AdminMyShop2026!',
+        ]);
+
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -37,7 +51,7 @@ class AuthenticationTest extends TestCase
         $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ]);
+        ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
@@ -49,6 +63,6 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
     }
 }

@@ -6,6 +6,8 @@ use App\Models\Commande;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Models\Client;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -21,31 +23,27 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'firstname' => 'required|string|max:255',
             'lastname'  => 'required|string|max:255',
             'email'     => 'required|email|unique:users,email',
-            'password'  => 'required|string|min:6|confirmed',
+            'password'  => 'required|string|min:8|confirmed',
             'phone'     => 'nullable|string|max:20',
-            'role'      => 'required|in:client,admin',
         ]);
 
-        // Création automatique avec hash via mutateur du modèle
-        $user = User::create($request->only([
-            'firstname',
-            'lastname',
-            'email',
-            'password',
-            'phone',
-            'role'
-        ]));
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                ...$validated,
+                'role' => 'client',
+            ]);
+
+            Client::create(['user_id' => $user->id]);
+
+            return $user;
+        });
 
         Auth::login($user);
-
-        // Redirection selon le rôle
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
-        }
+        $request->session()->regenerate();
 
         return redirect()->route('client.accueil');
     }

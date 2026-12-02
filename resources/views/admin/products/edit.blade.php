@@ -55,7 +55,7 @@
 
             <div class="form-group">
                 <label for="quantite">Quantité en stock</label>
-                <input type="number" id="quantite" name="quantite" value="{{ old('quantite', $product->stock->sum('quantite') ?? 0) }}" required>
+                <input type="number" id="quantite" name="quantite" value="{{ old('quantite', $product->stockQuantity()) }}" required>
             </div>
 
             <div class="form-actions">

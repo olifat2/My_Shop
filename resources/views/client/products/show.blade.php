@@ -28,7 +28,7 @@
                 <p class="text-gray-700 mb-2"><strong>Catégorie :</strong> {{ ucfirst(str_replace('_', ' ', $product->categorie)) }}</p>
                 <p class="text-gray-700 mb-2"><strong>Poids :</strong> {{ $product->poids ?? 'N/A' }} g</p>
                 <p class="text-gray-700 mb-2"><strong>Prix :</strong> {{ number_format($product->prix_unitaire,0,',',' ') }} FCFA</p>
-                <p class="text-gray-700 mb-4"><strong>Stock :</strong> {{ $product->stock->sum('quantite') ?? 0 }}</p>
+                <p class="text-gray-700 mb-4"><strong>Stock :</strong> {{ $product->stockQuantity() }}</p>
 
                 @if($product->mecheExtension)
                 <h2 class="text-xl font-semibold mt-4 mb-2">Infos Mèche Extension</h2>

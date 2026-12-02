@@ -12,7 +12,7 @@
                 <div class="slide-info">
                     <h2>Produit en vedette</h2>
                     <p>Découvrez nos offres spéciales du moment !</p>
-                    <a href="{{ route('client.index') }}" class="btn btn-primary">Voir les produits</a>
+                    <a href="{{ route('index') }}" class="btn btn-primary">Voir les produits</a>
                 </div>
             </div>
             <div class="slide">
@@ -20,7 +20,7 @@
                 <div class="slide-info">
                     <h2>Extensions naturelles</h2>
                     <p>Des mèches 100% naturelles à prix réduit.</p>
-                    <a href="{{ route('client.index') }}" class="btn btn-primary">Voir les produits</a>
+                    <a href="{{ route('index') }}" class="btn btn-primary">Voir les produits</a>
                 </div>
             </div>
             <div class="slide">
@@ -28,7 +28,7 @@
                 <div class="slide-info">
                     <h2>Huiles capillaires</h2>
                     <p>Pour des cheveux brillants et forts.</p>
-                    <a href="{{ route('client.index') }}" class="btn btn-primary">Voir les produits</a>
+                    <a href="{{ route('index') }}" class="btn btn-primary">Voir les produits</a>
                 </div>
             </div>
             <div class="slide">
@@ -36,7 +36,7 @@
                 <div class="slide-info">
                     <h2>Accessoires tendance</h2>
                     <p>Peignes, brosses, bonnets et plus encore !</p>
-                    <a href="{{ route('client.index') }}" class="btn btn-primary">Voir les produits</a>
+                    <a href="{{ route('index') }}" class="btn btn-primary">Voir les produits</a>
                 </div>
             </div>
         </div>
@@ -87,25 +87,25 @@
                 <div class="category-icon">💇</div>
                 <h3>Cheveux</h3>
                 <p>Extensions et soins capillaires</p>
-                <a href="{{ route('client.index') }}" class="category-link">Découvrir →</a>
+                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
             </div>
             <div class="category-card">
                 <div class="category-icon">💆</div>
                 <h3>Visage</h3>
                 <p>Produits de soin du visage</p>
-                <a href="{{ route('client.index') }}" class="category-link">Découvrir →</a>
+                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
             </div>
             <div class="category-card">
                 <div class="category-icon">🧴</div>
                 <h3>Corps</h3>
                 <p>Soins du corps complets</p>
-                <a href="{{ route('client.index') }}" class="category-link">Découvrir →</a>
+                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
             </div>
             <div class="category-card">
                 <div class="category-icon">💄</div>
                 <h3>Maquillage</h3>
                 <p>Maquillage professionnel</p>
-                <a href="{{ route('client.index') }}" class="category-link">Découvrir →</a>
+                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
             </div>
         </div>
     </div>

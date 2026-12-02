@@ -59,12 +59,18 @@
 
                     <!-- Footer produit: prix + ajout au panier -->
                     <div class="product-footer">
+                        @auth
                         <form action="{{ route('client.cart.add', $item->id) }}" method="POST">
                             @csrf
                             <button type="submit" class="btn btn-add" aria-label="Ajouter au panier">
                                 Ajouter au panier
                             </button>
                         </form>
+                        @else
+                        <a href="{{ route('login.form') }}" class="btn btn-add" aria-label="Se connecter pour acheter">
+                            Se connecter pour acheter
+                        </a>
+                        @endauth
                         {{-- Bouton Voir le produit / Détails --}}
                         @auth
                         <a href="{{ route('client.product.show', $item->id) }}" class="btn btn-secondary" aria-label="Voir le produit">

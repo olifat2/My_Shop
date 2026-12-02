@@ -18,7 +18,7 @@
             <li><a href="{{ route('client.index') }}">Produits</a></li>
             @else
             <li><a href="{{ route('accueil') }}">Accueil</a></li>
-            <li><a href="{{ route('catalogue') }}">Produits</a></li>
+            <li><a href="{{ route('index') }}">Produits</a></li>
             @endauth
             <li class="dropdown">
                 <a href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">

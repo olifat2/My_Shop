@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\StockService;
 
 class ClientController extends Controller
 {
     // Page d’accueil client (6 derniers produits)
     public function home()
     {
-        $products = Product::with(['mecheExtension', 'produitCapillaire'])->get();
+        $products = Product::where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->get();
 
         // Filtrer les produits avec stock >= 10 pour les mettre en vedette
-        $highItems = collect($products)->filter(fn($p) => $p->stock->sum('quantite') >= 10);
+        $highItems = collect($products)->filter(fn($p) => $p->stockQuantity() >= 10);
         $items = $highItems->take(4);
 
         return view('client.homeClient', compact('items'));
@@ -23,7 +26,9 @@ class ClientController extends Controller
     // Catalogue complet
     public function listProducts()
     {
-        $products = Product::with(['mecheExtension', 'produitCapillaire'])->get();
+        $products = Product::where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->get();
         return view('client.products.index', compact('products'));
     }
 
@@ -48,6 +53,11 @@ class ClientController extends Controller
     {
         $product = Product::with(['mecheExtension', 'produitCapillaire'])->findOrFail($productId);
 
+        // Vérifier si le produit est actif
+        if (!$product->actif) {
+            return redirect()->back()->with('error', 'Ce produit n’est plus disponible.');
+        }
+
         $name = $product->categorie === 'produit_capillaire'
             ? $product->produitCapillaire->nom
             : $product->mecheExtension->style;
@@ -55,8 +65,20 @@ class ClientController extends Controller
         $cart = session()->get('cart', []);
 
         if (isset($cart[$productId])) {
-            $cart[$productId]['qty']++;
+            $nextQuantity = $cart[$productId]['qty'] + 1;
+            try {
+                app(StockService::class)->ensureAvailable($product, $nextQuantity);
+            } catch (\RuntimeException $exception) {
+                return redirect()->back()->with('error', $exception->getMessage());
+            }
+            $cart[$productId]['qty'] = $nextQuantity;
         } else {
+            try {
+                app(StockService::class)->ensureAvailable($product, 1);
+            } catch (\RuntimeException $exception) {
+                return redirect()->back()->with('error', $exception->getMessage());
+            }
+
             $cart[$productId] = [
                 'id' => $product->id,
                 'name' => $name,
@@ -89,9 +111,19 @@ class ClientController extends Controller
         $cart = session()->get('cart', []);
 
         if (isset($cart[$productId])) {
-            $qty = max(1, (int) $request->qty);
+            $qty = (int) $request->validate(['qty' => 'required|integer|min:1'])['qty'];
+            $product = Product::findOrFail($productId);
+
+            try {
+                app(StockService::class)->ensureAvailable($product, $qty);
+            } catch (\RuntimeException $exception) {
+                return redirect()->back()->with('error', $exception->getMessage());
+            }
+
+            $price = (float) $product->prix_unitaire;
+            $cart[$productId]['price'] = $price;
             $cart[$productId]['qty'] = $qty;
-            $cart[$productId]['subtotal'] = $qty * $cart[$productId]['price'];
+            $cart[$productId]['subtotal'] = round($qty * $price, 2);
             session()->put('cart', $cart);
         }
 

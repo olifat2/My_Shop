@@ -55,7 +55,7 @@ class AdminDashboardController extends Controller
     {
         return collect($collections)
             ->flatten()
-            ->filter(fn($product) => $product->stock->sum('quantite') <= 3)
+            ->filter(fn($product) => $product->stockQuantity() <= 3)
             ->values();
     }
 }

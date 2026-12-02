@@ -9,7 +9,9 @@ use App\Models\Product;
 use App\Models\Produit_Capillaire;
 use App\Models\Stock;
 use App\Models\Technique_Pose;
+use App\Services\StockService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminProductController extends Controller
 {
@@ -38,48 +40,59 @@ class AdminProductController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'categorie' => 'required|string|in:meche_extension,produit_capillaire',
+            'sku' => 'nullable|string|max:100|unique:products,sku',
             'poids' => 'required|numeric|min:0',
+            'prix_achat' => 'required|numeric|min:0',
             'prix_unitaire' => 'required|numeric|min:0',
+            'stock_minimum' => 'required|integer|min:0',
             'quantite' => 'required|integer|min:0',
+            'actif' => 'nullable|boolean',
         ]);
 
-        // Création du produit principal
-        $product = Product::create([
-            'categorie' => $request->categorie,
-            'poids' => $request->poids,
-            'prix_unitaire' => $request->prix_unitaire,
-        ]);
-
-        // Détails spécifiques
-        if ($request->categorie === 'meche_extension') {
-            Meche_Extension::create([
-                'product_id' => $product->id,
-                'nature' => $request->nature,
-                'marque' => $request->marque,
-                'style' => $request->style,
-                'height' => $request->height,
-                'pcs' => $request->pcs,
-                'technique_pose_id' => $request->technique_pose_id,
+        DB::transaction(function () use ($request, $validated) {
+            $product = Product::create([
+                'categorie' => $validated['categorie'],
+                'sku' => $validated['sku'] ?? null,
+                'poids' => $validated['poids'],
+                'prix_achat' => $validated['prix_achat'],
+                'prix_unitaire' => $validated['prix_unitaire'],
+                'stock_minimum' => $validated['stock_minimum'],
+                'actif' => $request->boolean('actif'),
             ]);
-        } elseif ($request->categorie === 'produit_capillaire') {
-            Produit_Capillaire::create([
-                'product_id' => $product->id,
-                'nom' => $request->nom,
-                'volume' => $request->volume,
-                'effet_id' => $request->effet_id,
-                'nature_action_id' => $request->nature_action_id,
-            ]);
-        }
 
-        // Création du stock initial
-        Stock::create([
-            'product_id' => $product->id,
-            'quantite' => $request->quantite,
-        ]);
+            if ($validated['categorie'] === 'meche_extension') {
+                Meche_Extension::create([
+                    'product_id' => $product->id,
+                    'nature' => $request->input('nature'),
+                    'marque' => $request->input('marque'),
+                    'style' => $request->input('style'),
+                    'height' => $request->input('height'),
+                    'pcs' => $request->input('pcs'),
+                    'technique_pose_id' => $request->input('technique_pose_id'),
+                ]);
+            } else {
+                Produit_Capillaire::create([
+                    'product_id' => $product->id,
+                    'nom' => $request->input('nom'),
+                    'volume' => $request->input('volume'),
+                    'effet_id' => $request->input('effet_id'),
+                    'nature_action_id' => $request->input('nature_action_id'),
+                ]);
+            }
 
-        return redirect()->route('admin.products.create')->with('success', 'Produit ajouté avec succès.');
+            if ((int) $validated['quantite'] > 0) {
+                app(StockService::class)->move(
+                    $product,
+                    (int) $validated['quantite'],
+                    'initial',
+                    ['reason' => 'Stock initial', 'user_id' => auth()->id()]
+                );
+            }
+        });
+
+        return redirect()->route('admin.products.index')->with('success', 'Produit ajouté avec succès.');
     }
 
     /**
@@ -106,23 +119,43 @@ class AdminProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
+            'sku' => 'nullable|string|max:100|unique:products,sku,' . $product->id,
             'poids' => 'required|numeric|min:0',
+            'prix_achat' => 'nullable|numeric|min:0',
             'prix_unitaire' => 'required|numeric|min:0',
+            'stock_minimum' => 'nullable|integer|min:0',
+            'quantite' => 'required|integer|min:0',
+            'actif' => 'nullable|boolean',
         ]);
 
-        $validatedStock = $request->validate([
-            'quantite' => 'required|integer|min:1',
-        ]);
+        DB::transaction(function () use ($request, $product, $validated) {
+            $product->update([
+                'sku' => $validated['sku'] ?? null,
+                'poids' => $validated['poids'],
+                'prix_achat' => $validated['prix_achat'] ?? $product->prix_achat,
+                'prix_unitaire' => $validated['prix_unitaire'],
+                'stock_minimum' => $validated['stock_minimum'] ?? $product->stock_minimum,
+                'actif' => $request->boolean('actif'),
+            ]);
 
-        $product->update($validated);
+            if ($product->categorie === 'meche_extension') {
+                $product->mecheExtension()->updateOrCreate(
+                    ['product_id' => $product->id],
+                    $request->only(['nature', 'marque', 'style', 'pcs', 'height', 'technique_pose_id'])
+                );
+            } elseif ($product->categorie === 'produit_capillaire') {
+                $product->produitCapillaire()->updateOrCreate(
+                    ['product_id' => $product->id],
+                    $request->only(['nom', 'effet_id', 'nature_action_id', 'volume'])
+                );
+            }
 
-        if ($product->categorie === 'meche_extension') {
-            $product->mecheExtension->update($request->only(['nature', 'marque', 'style', 'pcs', 'height', 'technique_pose_id']));
-        } elseif ($product->categorie === 'produit_capillaire') {
-            $product->produitCapillaire->update($request->only(['nom', 'effet_id', 'nature_action_id', 'volume']));
-        }
-
-        $product->stock->update($validatedStock);
+            app(StockService::class)->setStock(
+                $product,
+                (int) $validated['quantite'],
+                'Correction depuis le gestionnaire produit'
+            );
+        });
 
         return redirect()->route('admin.products.index')->with('success', 'Produit mis à jour avec succès.');
     }

@@ -108,7 +108,7 @@
                         </thead>
                         <tbody>
                             @forelse ($latestProductsMeche as $product)
-                            @php $qty = $product->stock->sum('quantite'); @endphp
+                            @php $qty = $product->stockQuantity(); @endphp
                             <tr>
                                 <td data-label="Nature">
                                     <span class="cell-label">
@@ -126,8 +126,9 @@
                                     </span>
                                 </td>
                                 <td data-label="Stock">
-                                    <span class="stock-badge {{ $qty > 10 ? 'stock-high' : ($qty > 0 ? 'stock-medium' : 'stock-low') }}">
-                                        {{ $qty }} unités
+                                    @php $stockQty = $product->stockQuantity(); @endphp
+                                    <span class="stock-badge {{ $stockQty > 10 ? 'stock-high' : ($stockQty > 0 ? 'stock-medium' : 'stock-low') }}">
+                                        {{ $stockQty }} unités
                                     </span>
                                 </td>
                                 <td data-label="Date ajout">
@@ -199,8 +200,9 @@
                                     </span>
                                 </td>
                                 <td data-label="Stock">
-                                    <span class="stock-badge {{ $product->stock->sum('quantite') > 10 ? 'stock-high' : ($product->stock->sum('quantite') > 0 ? 'stock-medium' : 'stock-low') }}">
-                                        {{ $product->stock->sum('quantite') }} unités
+                                    @php $stockQty = $product->stockQuantity(); @endphp
+                                    <span class="stock-badge {{ $stockQty > 10 ? 'stock-high' : ($stockQty > 0 ? 'stock-medium' : 'stock-low') }}">
+                                        {{ $stockQty }} unités
                                     </span>
                                 </td>
                                 <td data-label="Date ajout">
@@ -256,7 +258,7 @@
                         <a href="{{ route('admin.products.show', $item->id) }}">
                             {{ Str::limit($item->produitCapillaire->nom ?? $item->mecheExtension->marque ?? 'Produit', 28) }}
                         </a>
-                        <span class="stock-count">({{ $item->stock->sum('quantite') }} unités)</span>
+                        <span class="stock-count">({{ $item->stockQuantity() }} unités)</span>
                     </li>
                     @empty
                     <li class="empty-state">Aucun produit faible en stock</li>

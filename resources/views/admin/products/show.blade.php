@@ -43,7 +43,7 @@
             <div class="info-item">
                 <span class="label">Stock disponible</span>
                 <span class="value">
-                    {{ optional($product->stock->first())->quantite ?? 'Non défini' }}
+                    {{ $product->stockQuantity() }}
                 </span>
             </div>
 
