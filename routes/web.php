@@ -88,7 +88,6 @@ Route::middleware(['auth', 'client'])->prefix('client')->name('client.')->group(
     Route::delete('/panier/supprimer/{id}', [ClientController::class, 'removeFromCart'])
         ->name('cart.remove');
 
-
     Route::resource('/orders', ClientOrderController::class)
         ->only(['index', 'show', 'store'])
         ->names('orders');
