@@ -32,7 +32,7 @@ jobs:
       - run: php artisan key:generate
       - run: composer validate --no-interaction
       - run: php artisan migrate:fresh --seed
+      - run: npm run build
       - run: php artisan test
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse app --no-progress
-      - run: npm run build
