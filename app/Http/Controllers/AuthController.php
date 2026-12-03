@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Commande;
+use App\Models\Client;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\User;
-use App\Models\Client;
 use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
@@ -25,10 +24,10 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'firstname' => 'required|string|max:255',
-            'lastname'  => 'required|string|max:255',
-            'email'     => 'required|email|unique:users,email',
-            'password'  => 'required|string|min:8|confirmed',
-            'phone'     => 'nullable|string|max:20',
+            'lastname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'phone' => 'nullable|string|max:20',
         ]);
 
         $user = DB::transaction(function () use ($validated) {
@@ -52,13 +51,13 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = Auth::user();
 
             if ($user->isAdmin()) {

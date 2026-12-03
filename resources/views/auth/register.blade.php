@@ -121,7 +121,7 @@
                     required
                     class="form-check-input">
                 <label for="terms" class="form-check-label">
-                    J'accepte les <a href="#" class="link-secondary">conditions d'utilisation</a> et la <a href="#" class="link-secondary">politique de confidentialité</a>
+                    J'accepte les conditions d'utilisation et la politique de confidentialité
                 </label>
             </div>
 

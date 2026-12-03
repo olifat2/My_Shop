@@ -77,8 +77,7 @@
                 aria-label="Menu utilisateur"
                 aria-hidden="true">
 
-                <button class="dropdown-item" role="menuitem">Mon profil</button>
-                <button class="dropdown-item" role="menuitem">Paramètres</button>
+                <a href="{{ route('admin.profile.show') }}" class="dropdown-item" role="menuitem">Mon profil</a>
 
                 <div class="dropdown-divider" role="separator"></div>
 

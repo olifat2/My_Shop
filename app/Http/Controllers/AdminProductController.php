@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Effets;
 use App\Models\Meche_Extension;
 use App\Models\Nature_Actions;
 use App\Models\Product;
 use App\Models\Produit_Capillaire;
-use App\Models\Stock;
 use App\Models\Technique_Pose;
 use App\Services\StockService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminProductController extends Controller
 {
@@ -21,6 +22,7 @@ class AdminProductController extends Controller
     public function index()
     {
         $products = Product::with(['mecheExtension', 'produitCapillaire'])->get();
+
         return view('admin.products.index', compact('products'));
     }
 
@@ -32,28 +34,25 @@ class AdminProductController extends Controller
         $techniques = Technique_Pose::all();
         $effets = Effets::all();
         $natures = Nature_Actions::all();
+
         return view('admin.products.create', compact('techniques', 'effets', 'natures'));
     }
 
     /**
      * Enregistrer un nouveau produit
      */
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            'categorie' => 'required|string|in:meche_extension,produit_capillaire',
-            'sku' => 'nullable|string|max:100|unique:products,sku',
-            'poids' => 'required|numeric|min:0',
-            'prix_achat' => 'required|numeric|min:0',
-            'prix_unitaire' => 'required|numeric|min:0',
-            'stock_minimum' => 'required|integer|min:0',
-            'quantite' => 'required|integer|min:0',
-            'actif' => 'nullable|boolean',
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($request, $validated) {
+            $imagePath = $request->hasFile('image')
+                ? $request->file('image')->store('products', 'public')
+                : null;
+
             $product = Product::create([
                 'categorie' => $validated['categorie'],
+                'image' => $imagePath,
                 'sku' => $validated['sku'] ?? null,
                 'poids' => $validated['poids'],
                 'prix_achat' => $validated['prix_achat'],
@@ -101,6 +100,7 @@ class AdminProductController extends Controller
     public function show(Product $product)
     {
         $product->load(['mecheExtension', 'produitCapillaire']);
+
         return view('admin.products.show', compact('product'));
     }
 
@@ -110,25 +110,27 @@ class AdminProductController extends Controller
     public function edit(Product $product)
     {
         $product->load(['mecheExtension', 'produitCapillaire']);
+
         return view('admin.products.edit', compact('product'));
     }
 
     /**
      * Mettre à jour un produit
      */
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        $validated = $request->validate([
-            'sku' => 'nullable|string|max:100|unique:products,sku,' . $product->id,
-            'poids' => 'required|numeric|min:0',
-            'prix_achat' => 'nullable|numeric|min:0',
-            'prix_unitaire' => 'required|numeric|min:0',
-            'stock_minimum' => 'nullable|integer|min:0',
-            'quantite' => 'required|integer|min:0',
-            'actif' => 'nullable|boolean',
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($request, $product, $validated) {
+            if ($request->hasFile('image')) {
+                $oldImage = $product->image;
+                $validated['image'] = $request->file('image')->store('products', 'public');
+
+                if ($oldImage) {
+                    Storage::disk('public')->delete($oldImage);
+                }
+            }
+
             $product->update([
                 'sku' => $validated['sku'] ?? null,
                 'poids' => $validated['poids'],
@@ -141,12 +143,12 @@ class AdminProductController extends Controller
             if ($product->categorie === 'meche_extension') {
                 $product->mecheExtension()->updateOrCreate(
                     ['product_id' => $product->id],
-                    $request->only(['nature', 'marque', 'style', 'pcs', 'height', 'technique_pose_id'])
+                    $validated
                 );
             } elseif ($product->categorie === 'produit_capillaire') {
                 $product->produitCapillaire()->updateOrCreate(
                     ['product_id' => $product->id],
-                    $request->only(['nom', 'effet_id', 'nature_action_id', 'volume'])
+                    $validated
                 );
             }
 
@@ -165,16 +167,9 @@ class AdminProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        if ($product->categorie === 'meche_extension' && $product->mecheExtension) {
-            $product->mecheExtension->delete();
-        }
+        $product->update(['actif' => false]);
 
-        if ($product->categorie === 'produit_capillaire' && $product->produitCapillaire) {
-            $product->produitCapillaire->delete();
-        }
-
-        $product->delete();
-
-        return redirect()->route('admin.products.index')->with('success', 'Produit supprimé avec succès.');
+        return redirect()->route('admin.products.index')
+            ->with('success', 'Produit archivé : il n’est plus disponible à la vente.');
     }
 }

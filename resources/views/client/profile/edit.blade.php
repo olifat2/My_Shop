@@ -22,7 +22,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('client.profile.update') }}">
+        <form method="POST" action="{{ route('client.profile.update') }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -72,6 +72,50 @@
                 @error('email')
                 <p>{{ $message }}</p>
                 @enderror
+            </div>
+
+            <!-- Téléphone -->
+            <div class="form-group">
+                <label for="phone">
+                    Téléphone
+                </label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value="{{ old('phone', $user->phone) }}"
+                    maxlength="20">
+                @error('phone')
+                <p>{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Photo de profil -->
+            <div class="form-group">
+                <label for="imgProfil">Photo de profil</label>
+                <input type="file" id="imgProfil" name="imgProfil" accept="image/jpeg,image/png,image/webp">
+                @error('imgProfil')
+                <p>{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Adresse de livraison -->
+            <div class="form-group">
+                <label for="address_line">Adresse de livraison</label>
+                <input type="text" id="address_line" name="address_line"
+                    value="{{ old('address_line', $user->client->address_line ?? '') }}" maxlength="255">
+            </div>
+
+            <div class="form-group">
+                <label for="city">Ville</label>
+                <input type="text" id="city" name="city"
+                    value="{{ old('city', $user->client->city ?? '') }}" maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="postal_code">Code postal</label>
+                <input type="text" id="postal_code" name="postal_code"
+                    value="{{ old('postal_code', $user->client->postal_code ?? '') }}" maxlength="20">
             </div>
 
             <!-- Actions -->

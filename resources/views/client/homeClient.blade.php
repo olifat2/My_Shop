@@ -86,27 +86,21 @@
         <div class="categories-grid">
             <article class="category-card">
                 <div class="category-icon" aria-hidden="true">💇</div>
-                <h3>Cheveux</h3>
-                <p>Extensions et soins capillaires</p>
-                <a href="{{ route('client.index') }}" class="category-link" aria-label="Découvrir les produits Cheveux">Découvrir les produits cheveux</a>
+                <h3>Mèches & extensions</h3>
+                <p>Extensions et styles capillaires</p>
+                <a href="{{ route('client.catalogue.category', 'meche_extension') }}" class="category-link" aria-label="Découvrir les mèches et extensions">Découvrir les mèches et extensions</a>
             </article>
             <article class="category-card">
                 <div class="category-icon" aria-hidden="true">💆</div>
-                <h3>Visage</h3>
-                <p>Produits de soin du visage</p>
-                <a href="{{ route('client.index') }}" class="category-link" aria-label="Découvrir les produits Visage">Découvrir les produits visage</a>
+                <h3>Produits capillaires</h3>
+                <p>Soins, huiles et traitements capillaires</p>
+                <a href="{{ route('client.catalogue.category', 'produit_capillaire') }}" class="category-link" aria-label="Découvrir les produits capillaires">Découvrir les produits capillaires</a>
             </article>
             <article class="category-card">
                 <div class="category-icon" aria-hidden="true">🧴</div>
-                <h3>Corps</h3>
-                <p>Soins du corps complets</p>
-                <a href="{{ route('client.index') }}" class="category-link" aria-label="Découvrir les produits Corps">Découvrir les produits corps</a>
-            </article>
-            <article class="category-card">
-                <div class="category-icon" aria-hidden="true">💄</div>
-                <h3>Maquillage</h3>
-                <p>Maquillage professionnel</p>
-                <a href="{{ route('client.index') }}" class="category-link" aria-label="Découvrir les produits Maquillage">Découvrir les produits maquillage</a>
+                <h3>Catalogue complet</h3>
+                <p>Tous les produits disponibles</p>
+                <a href="{{ route('client.index') }}" class="category-link" aria-label="Découvrir tous les produits">Découvrir tous les produits</a>
             </article>
         </div>
     </div>
@@ -124,7 +118,7 @@
 
                 <!-- Image produit -->
                 <div class="product-image">
-                    <img src="{{ asset('img/intro.png') }}" alt="{{ $item->categorie === 'produit_capillaire' ? $item->produitCapillaire->nom : $item->mecheExtension->style }}" loading="lazy">
+                    <img src="{{ $item->image ? asset('storage/'.$item->image) : asset('img/intro.png') }}" alt="{{ $item->categorie === 'produit_capillaire' ? $item->produitCapillaire->nom : $item->mecheExtension->style }}" loading="lazy">
                     <span class="product-badge">Nouveau</span>
                 </div>
 
@@ -171,16 +165,4 @@
 </section>
 
 <!-- Newsletter Section -->
-<section class="newsletter-section" aria-label="Newsletter MyShop">
-    <div class="newsletter-content">
-        <h2>Restez informé de nos offres</h2>
-        <p>Inscrivez-vous à notre newsletter pour recevoir les dernières nouveautés et offres exclusives</p>
-        <form class="newsletter-form" action="#" method="post">
-            @csrf
-            <input type="email" name="email" placeholder="Votre email..." required aria-label="Votre email">
-            <button type="submit" class="btn" aria-label="S'inscrire à la newsletter">S'inscrire</button>
-        </form>
-    </div>
-</section>
-
 @endsection

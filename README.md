@@ -1,30 +1,22 @@
 # MyShop
 
-MyShop est une application Laravel de gestion commerciale et de vente en ligne pour une boutique. Elle relie une interface administrateur, un catalogue client, les commandes et un historique comptable des mouvements de stock.
+MyShop est une application Laravel de gestion commerciale et de vente en ligne.
 
-## Fonctionnalités
+## Fonctionnalités actuelles
 
-- Catalogue de mèches/extensions et produits capillaires
-- Gestion des prix d’achat, prix de vente et seuils d’alerte
-- Références SKU et produits actifs/inactifs
-- Stock calculé à partir de mouvements traçables
-- Entrées initiales, ventes, annulations et ajustements d’inventaire
-- Inscription publique réservée aux clients
-- Administration des utilisateurs, produits et commandes
-- Transactions atomiques pour les commandes
-- Vérification du stock et recalcul du prix côté serveur
-- Interface responsive en Blade/Tailwind
-
-## Architecture comptable
-
-Le stock n’est plus considéré comme une valeur modifiable sans historique. Chaque mouvement contient : produit, utilisateur, type, quantité, motif et référence.
-
-Les ventes diminuent le stock. Une annulation restauré le stock une seule fois. Une modification de stock depuis l’administration crée un ajustement journalisé.
+- Produits mèches/extensions et produits capillaires
+- SKU, prix d’achat, prix de vente et seuil d’alerte
+- Stock journalisé par mouvements traçables
+- Catalogue, recherche, filtres de catégorie et panier
+- Commandes client et gestion administrative
+- Profils client et administrateur
+- Photos de profil et adresse de livraison client
+- Politiques d’accès pour les profils et commandes
 
 ## Prérequis
 
-- PHP 8.2 ou supérieur
-- Extensions PHP : SQLite/MySQL, MBString, DOM, XML, SimpleXML, PDO
+- PHP 8.2+
+- Extensions : mbstring, sqlite3/pdo_sqlite, dom, xml, simplexml
 - Composer
 - Node.js 20+
 - npm
@@ -33,48 +25,65 @@ Les ventes diminuent le stock. Une annulation restauré le stock une seule fois.
 
 ```bash
 composer install
-npm install
+npm ci
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate:fresh --seed
 npm run build
 php artisan serve
 ```
 
-Avec une base SQLite :
+Pour créer le compte administrateur initial, renseignez avant le seed :
 
-```bash
-php artisan migrate
-php artisan db:seed
+```dotenv
+ADMIN_FIRSTNAME=Administrateur
+ADMIN_LASTNAME=MyShop
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=un-mot-de-passe-fort
 ```
 
-Le seeder crée également les comptes de démonstration suivants :
+Sans `ADMIN_EMAIL` et `ADMIN_PASSWORD`, aucun administrateur n’est créé automatiquement.
 
-- Administrateur : `admin@myshop.local` / `AdminMyShop2026!`
-- Client : `client@myshop.local` / `ClientMyShop2026!`
-
-Le mot de passe administrateur peut être remplacé avec `ADMIN_PASSWORD` dans `.env`. Une valeur vide utilise le mot de passe de démonstration ci-dessus.
-
-## Tests
+Pour réinitialiser les données locales :
 
 ```bash
+php artisan migrate:fresh --seed
+```
+
+## Validation
+
+```bash
+composer validate
 php artisan test
+vendor/bin/pint --test
+vendor/bin/phpstan analyse app --no-progress
 npm run build
 ```
 
-Le workflow GitHub Actions installe PHP 8.3, les extensions nécessaires, les dépendances Composer/npm et exécute les tests ainsi que la compilation Vite.
+## Comptabilité du stock
+
+Le stock est calculé à partir de `stock_movements`. Les mouvements autorisés sont `initial`, `adjustment`, `sale`, `cancel_sale`, `return` et `loss`. Les ventes et annulations utilisent une référence métier pour éviter les doublons.
 
 ## Rôles
 
-- `client` : catalogue, panier, commandes et profil
-- `admin` : gestion des produits, commandes et clients
+- `client` : catalogue, panier, profil et commandes personnelles
+- `admin` : tableau de bord, produits, clients, commandes et profil administrateur
 
-Le rôle administrateur ne peut pas être sélectionné lors d’une inscription publique.
+Une inscription publique crée toujours un utilisateur client. Le rôle ne peut pas être modifié depuis les formulaires publics.
 
-## Prochaine évolution
+## Limitations actuelles
 
-Une application desktop/tablette pourra utiliser cette même base centrale par une API Laravel avec synchronisation hors ligne. La version desktop devra conserver les identifiants techniques, horodatages et journal de synchronisation pour éviter les doublons.
+- Aucun paiement bancaire réel
+- Aucun tableau de livraison externe
+- Aucun email réel configuré par défaut
+- Aucun module PWA, API desktop ou synchronisation hors ligne
+
+## Publication
+
+Consultez [CHANGELOG.md](CHANGELOG.md) pour les changements de la version stabilisée.
+
+Avant tout déploiement ou tag, suivez [docs/SAUVEGARDE_RELEASE.md](docs/SAUVEGARDE_RELEASE.md).
 
 ## Licence
 
-Projet privé – licence à définir avant publication publique.
+Projet privé : licence à définir avant publication publique.

@@ -19,7 +19,7 @@
 
         <!-- Image / Visuel -->
         <div class="product-image flex justify-center items-center">
-            <img src="{{ asset('img/intro.png') }}" alt="intro" class="rounded-lg w-full max-w-md object-cover shadow-md">
+            <img src="{{ $product->image ? asset('storage/'.$product->image) : asset('img/intro.png') }}" alt="{{ $product->sku ?: 'Produit MyShop' }}" class="rounded-lg w-full max-w-md object-cover shadow-md">
         </div>
 
         <!-- Informations du produit -->

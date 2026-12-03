@@ -1,9 +1,9 @@
 <?php
 
+use App\Services\LegacyStockMigrationService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -20,20 +20,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        foreach (DB::table('stocks')->get(['product_id', 'quantite', 'created_at']) as $stock) {
-            if ((int) $stock->quantite > 0) {
-                DB::table('stock_movements')->insert([
-                    'product_id' => $stock->product_id,
-                    'user_id' => null,
-                    'type' => 'initial',
-                    'quantity' => (int) $stock->quantite,
-                    'reason' => 'Migration du stock existant',
-                    'reference' => null,
-                    'created_at' => $stock->created_at ?? now(),
-                    'updated_at' => now(),
-                ]);
-            }
-        }
+        app(LegacyStockMigrationService::class)->migrate();
     }
 
     public function down(): void

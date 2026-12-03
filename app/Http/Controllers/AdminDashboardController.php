@@ -10,20 +10,30 @@ class AdminDashboardController extends Controller
 {
     public function index()
     {
-        $totalProducts = Product::count();
-        $totalClients  = User::where('role', 'client')->count();
-        $totalOrders   = Commande::count();
+        $totalProducts = Product::where('actif', true)->count();
+        $totalClients = User::where('role', 'client')->count();
+        $totalOrders = Commande::count();
 
-        $orders        = Commande::all();
-        $recentOrders  = $orders->take(5);
+        $orders = Commande::query()->select(['id', 'total', 'created_at'])->get();
+        $recentOrders = Commande::query()
+            ->with(['client.user', 'statut'])
+            ->latest()
+            ->limit(5)
+            ->get();
 
         $latestProductsMeche = $this->latestProductsByCategory('meche_extension');
         $latestProductsCapillaire = $this->latestProductsByCategory('produit_capillaire');
 
-        $items = $this->lowStockProducts(
-            $latestProductsMeche,
-            $latestProductsCapillaire
-        )->take(6);
+        $items = Product::query()
+            ->where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->withSum('stockMovements', 'quantity')
+            ->get()
+            ->filter(fn (Product $product) => (int) ($product->stock_movements_sum_quantity ?? 0) <= (int) $product->stock_minimum
+            )
+            ->sortBy(fn (Product $product) => (int) ($product->stock_movements_sum_quantity ?? 0))
+            ->take(6)
+            ->values();
 
         return view('admin.dashboard', compact(
             'totalProducts',
@@ -43,19 +53,11 @@ class AdminDashboardController extends Controller
     private function latestProductsByCategory(string $category)
     {
         return Product::where('categorie', $category)
+            ->where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->withSum('stockMovements', 'quantity')
             ->latest()
-            ->take(5)
+            ->limit(5)
             ->get();
-    }
-
-    /**
-     * Retourne les produits avec stock faible
-     */
-    private function lowStockProducts(...$collections)
-    {
-        return collect($collections)
-            ->flatten()
-            ->filter(fn($product) => $product->stockQuantity() <= 3)
-            ->values();
     }
 }

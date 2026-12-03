@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Services\StockService;
+use Illuminate\Http\Request;
 
 class ClientController extends Controller
 {
@@ -17,7 +16,7 @@ class ClientController extends Controller
             ->get();
 
         // Filtrer les produits avec stock >= 10 pour les mettre en vedette
-        $highItems = collect($products)->filter(fn($p) => $p->stockQuantity() >= 10);
+        $highItems = collect($products)->filter(fn ($p) => $p->stockQuantity() >= 10);
         $items = $highItems->take(4);
 
         return view('client.homeClient', compact('items'));
@@ -29,13 +28,54 @@ class ClientController extends Controller
         $products = Product::where('actif', true)
             ->with(['mecheExtension', 'produitCapillaire'])
             ->get();
+
         return view('client.products.index', compact('products'));
     }
 
     // Détails d’un produit
+    public function search(Request $request)
+    {
+        $query = trim((string) $request->input('q', ''));
+
+        $products = Product::query()
+            ->where('actif', true)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->where(function ($builder) use ($query) {
+                if ($query !== '') {
+                    $builder->where('sku', 'like', "%{$query}%")
+                        ->orWhere('categorie', 'like', "%{$query}%")
+                        ->orWhereHas('mecheExtension', function ($detail) use ($query) {
+                            $detail->where('marque', 'like', "%{$query}%")
+                                ->orWhere('style', 'like', "%{$query}%")
+                                ->orWhere('nature', 'like', "%{$query}%");
+                        })
+                        ->orWhereHas('produitCapillaire', function ($detail) use ($query) {
+                            $detail->where('nom', 'like', "%{$query}%");
+                        });
+                }
+            })
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('client.products.index', compact('products', 'query'));
+    }
+
+    public function listByCategory(string $categorie)
+    {
+        abort_unless(in_array($categorie, ['meche_extension', 'produit_capillaire'], true), 404);
+
+        $products = Product::where('actif', true)
+            ->where('categorie', $categorie)
+            ->with(['mecheExtension', 'produitCapillaire'])
+            ->get();
+
+        return view('client.products.index', compact('products'));
+    }
+
     public function showProduct(Product $product)
     {
         $product->load(['mecheExtension', 'produitCapillaire']);
+
         return view('client.products.show', compact('product'));
     }
 
@@ -54,7 +94,7 @@ class ClientController extends Controller
         $product = Product::with(['mecheExtension', 'produitCapillaire'])->findOrFail($productId);
 
         // Vérifier si le produit est actif
-        if (!$product->actif) {
+        if (! $product->actif) {
             return redirect()->back()->with('error', 'Ce produit n’est plus disponible.');
         }
 
@@ -97,8 +137,8 @@ class ClientController extends Controller
             return response()->json([
                 'success' => true,
                 'count' => collect(session('cart', []))->sum('qty'),
-                'total' => array_sum(array_map(fn($item) => $item['subtotal'], session('cart', []))),
-                'items' => session('cart', [])
+                'total' => array_sum(array_map(fn ($item) => $item['subtotal'], session('cart', []))),
+                'items' => session('cart', []),
             ]);
         }
 
@@ -132,7 +172,7 @@ class ClientController extends Controller
                 'success' => true,
                 'itemSubtotal' => $cart[$productId]['subtotal'] ?? 0,
                 'total' => collect($cart)->sum('subtotal'),
-                'count' => collect($cart)->sum('qty')
+                'count' => collect($cart)->sum('qty'),
             ]);
         }
 
@@ -154,7 +194,7 @@ class ClientController extends Controller
                 'success' => true,
                 'total' => collect($cart)->sum('subtotal'),
                 'count' => collect($cart)->sum('qty'),
-                'items' => $cart // Pour mini-cart dynamique
+                'items' => $cart, // Pour mini-cart dynamique
             ]);
         }
 

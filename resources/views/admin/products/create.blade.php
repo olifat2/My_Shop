@@ -19,7 +19,7 @@
     @endif
 
     <div class="form-product-container">
-        <form action="{{ route('admin.products.store') }}" method="POST" class="form-product">
+        <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="form-product">
             @csrf
 
             <!-- Choix de la catégorie -->
@@ -30,6 +30,11 @@
                     <option value="meche_extension">MÈCHES / EXTENSION</option>
                     <option value="produit_capillaire">PRODUITS CAPILLAIRES</option>
                 </select>
+            </div>
+
+            <div class="item-product">
+                <label for="image">Image du produit :</label>
+                <input type="file" name="image" id="image" accept="image/jpeg,image/png,image/webp">
             </div>
 
             <div class="champsContainer">

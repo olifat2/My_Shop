@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Models\Client;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\DB;
 
 class AdminClientController extends Controller
 {
@@ -91,12 +91,12 @@ class AdminClientController extends Controller
 
         $data = $request->validate([
             'firstname' => 'required|string|max:255',
-            'lastname'  => 'required|string|max:255',
-            'email'     => 'required|email|unique:users,email,' . $client->id,
-            'password'  => ['nullable', 'confirmed', Password::min(8)],
+            'lastname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,'.$client->id,
+            'password' => ['nullable', 'confirmed', Password::min(8)],
         ]);
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']); // ne pas modifier si vide

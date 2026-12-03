@@ -12,7 +12,7 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.products.update', $product->id) }}" method="POST">
+        <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -51,6 +51,14 @@
             <div class="form-group">
                 <label for="prix_unitaire">Prix unitaire (F CFA)</label>
                 <input type="number" id="prix_unitaire" name="prix_unitaire" value="{{ old('prix_unitaire', $product->prix_unitaire) }}" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Image du produit</label>
+                @if($product->image)
+                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->sku ?: 'Produit' }}" style="max-width:160px">
+                @endif
+                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
             </div>
 
             <div class="form-group">

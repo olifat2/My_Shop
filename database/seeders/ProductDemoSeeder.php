@@ -7,7 +7,6 @@ use App\Models\Meche_Extension;
 use App\Models\Nature_Actions;
 use App\Models\Product;
 use App\Models\Produit_Capillaire;
-use App\Models\Stock;
 use App\Models\StockMovement;
 use App\Models\Technique_Pose;
 use App\Models\User;
@@ -65,11 +64,6 @@ class ProductDemoSeeder extends Seeder
 
     private function seedStock(Product $product, int $quantity, ?int $adminId): void
     {
-        Stock::updateOrCreate(
-            ['product_id' => $product->id],
-            ['quantite' => $quantity]
-        );
-
         StockMovement::firstOrCreate(
             [
                 'product_id' => $product->id,

@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\Commande;
 use App\Models\CommandeItem;
 use App\Models\Product;
 use App\Models\StatutCommande;
 use App\Services\StockService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ClientOrderController extends Controller
@@ -44,9 +44,11 @@ class ClientOrderController extends Controller
             ->with([
                 'items.product.mecheExtension',
                 'items.product.produitCapillaire',
-                'statut'
+                'statut',
             ])
             ->firstOrFail();
+
+        $this->authorize('view', $order);
 
         $items = $order->items;
 
@@ -66,24 +68,39 @@ class ClientOrderController extends Controller
             return redirect()->back()->with('error', 'Votre panier est vide.');
         }
 
+        $normalizedCart = [];
+
+        foreach ($cart as $item) {
+            $quantity = (int) ($item['qty'] ?? 0);
+            $productId = (int) ($item['id'] ?? 0);
+
+            if ($quantity < 1) {
+                return redirect()->back()->with('error', 'Une quantité du panier est invalide.');
+            }
+            if ($productId < 1) {
+                return redirect()->back()->with('error', 'Un produit du panier est invalide.');
+            }
+
+            $normalizedCart[$productId] = ($normalizedCart[$productId] ?? 0) + $quantity;
+        }
+
         try {
-            $commande = DB::transaction(function () use ($client, $cart, $user) {
+            $commande = DB::transaction(function () use ($client, $normalizedCart, $user) {
                 $statut = StatutCommande::where('nom', 'en_attente')->firstOrFail();
                 $stockService = app(StockService::class);
                 $total = 0;
 
                 $commande = Commande::create([
-                    'reference' => 'CMD-' . Str::upper(Str::random(10)),
+                    'reference' => 'CMD-'.Str::upper(Str::random(10)),
                     'client_id' => $client->id,
                     'statut_id' => $statut->id,
                     'total' => 0,
                 ]);
 
-                foreach ($cart as $item) {
-                    $quantity = (int) ($item['qty'] ?? 0);
-                    $product = Product::query()->lockForUpdate()->findOrFail((int) $item['id']);
+                foreach ($normalizedCart as $productId => $quantity) {
+                    $product = Product::query()->lockForUpdate()->findOrFail($productId);
 
-                    if (!$product->actif) {
+                    if (! $product->actif) {
                         throw new \RuntimeException('Un produit du panier n’est plus disponible.');
                     }
 

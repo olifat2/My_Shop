@@ -1,7 +1,7 @@
 <header class="navbar" role="banner">
     <div class="nav-logo">
         @auth
-        <a href="{{ route('client.accueil') }}" title="Accueil">myshop</a>
+        <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('client.accueil') }}" title="Accueil">myshop</a>
         @else
         <a href="{{ route('accueil') }}" title="Accueil">myshop</a>
         @endauth
@@ -14,8 +14,13 @@
     <nav class="nav-menu" id="nav-menu" role="navigation">
         <ul class="nav-links" id="nav-links">
             @auth
+            @if(auth()->user()->isAdmin())
+            <li><a href="{{ route('admin.dashboard') }}">Tableau de bord</a></li>
+            <li><a href="{{ route('admin.products.index') }}">Produits</a></li>
+            @else
             <li><a href="{{ route('client.accueil') }}">Accueil</a></li>
             <li><a href="{{ route('client.index') }}">Produits</a></li>
+            @endif
             @else
             <li><a href="{{ route('accueil') }}">Accueil</a></li>
             <li><a href="{{ route('index') }}">Produits</a></li>
@@ -25,22 +30,21 @@
                     Catégories <span class="arrow">▾</span>
                 </a>
                 <ul class="dropdown-menu">
-                    <li><a href="#">Cheveux</a></li>
-                    <li><a href="#">Visage</a></li>
-                    <li><a href="#">Corps</a></li>
-                    <li><a href="#">Maquillage</a></li>
+                    <li><a href="{{ route('catalogue.category', 'meche_extension') }}">Mèches & extensions</a></li>
+                    <li><a href="{{ route('catalogue.category', 'produit_capillaire') }}">Produits capillaires</a></li>
                 </ul>
             </li>
         </ul>
     </nav>
 
     <div class="user-header-actions">
-        <form class="search-form" action="#" method="get" role="search">
+        <form class="search-form" action="{{ route('catalogue.search') }}" method="get" role="search">
             <input id="header-search" name="q" type="search" placeholder="Rechercher des produits..." aria-label="Rechercher des produits">
             <button type="submit" class="btn-header-search" aria-label="Rechercher">🔍</button>
         </form>
 
         @auth
+        @if(auth()->user()->isClient())
         <a href="{{ route('client.cart') }}" class="cart-link">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M6 6H4V4H6V6Z" fill="currentColor" opacity="0" />
@@ -56,6 +60,7 @@
             <span class="cart-count">{{ $cartCount }}</span>
             @endif
         </a>
+        @endif
         @endauth
         @auth
         <form class="first-form" action="{{ route('logout') }}" method="post">
@@ -69,6 +74,7 @@
             </button>
         </form>
 
+        @if(auth()->user()->isClient())
         <form class="second-form" action="{{ route('client.profile.show') }}" method="get">
             @csrf
             <button type="submit" class="btn-header-second btn-icon" title="Mon compte">
@@ -78,6 +84,7 @@
                 <span>Mon compte</span>
             </button>
         </form>
+        @endif
         @else
         <form class="first-form" action="{{ route('login.form') }}" method="get">
             @csrf

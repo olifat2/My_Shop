@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\Product;
 
 class HomeController extends Controller
@@ -14,7 +13,7 @@ class HomeController extends Controller
             ->get();
 
         // Filtrer les produits disponibles pour les mettre en vedette
-        $highItems = collect($latestProducts)->filter(fn($p) => $p->stockQuantity() >= 10);
+        $highItems = collect($latestProducts)->filter(fn ($p) => $p->stockQuantity() >= 10);
 
         return view('home', compact(
             'highItems'
@@ -27,6 +26,7 @@ class HomeController extends Controller
         $products = Product::where('actif', true)
             ->with(['mecheExtension', 'produitCapillaire'])
             ->get();
+
         return view('client.products.index', compact('products'));
     }
 
@@ -34,6 +34,7 @@ class HomeController extends Controller
     public function showProduct(Product $product)
     {
         $product->load(['mecheExtension', 'produitCapillaire']);
+
         return view('client.products.show', compact('product'));
     }
 }

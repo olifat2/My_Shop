@@ -91,9 +91,9 @@
         <!-- Links Section -->
         <div class="auth-links">
             <div class="auth-link-item">
-                <a href="#" class="auth-link-secondary">
+                <span class="auth-link-secondary">
                     🔑 Mot de passe oublié ?
-                </a>
+                </span>
             </div>
             <div class="auth-link-item">
                 <a href="{{ route('register.form') }}" class="auth-link-primary">

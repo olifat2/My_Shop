@@ -108,7 +108,7 @@
                         </thead>
                         <tbody>
                             @forelse ($latestProductsMeche as $product)
-                            @php $qty = $product->stockQuantity(); @endphp
+                            @php $qty = (int) ($product->stock_movements_sum_quantity ?? 0); @endphp
                             <tr>
                                 <td data-label="Nature">
                                     <span class="cell-label">
@@ -126,7 +126,7 @@
                                     </span>
                                 </td>
                                 <td data-label="Stock">
-                                    @php $stockQty = $product->stockQuantity(); @endphp
+                                    @php $stockQty = (int) ($product->stock_movements_sum_quantity ?? 0); @endphp
                                     <span class="stock-badge {{ $stockQty > 10 ? 'stock-high' : ($stockQty > 0 ? 'stock-medium' : 'stock-low') }}">
                                         {{ $stockQty }} unités
                                     </span>
@@ -200,7 +200,7 @@
                                     </span>
                                 </td>
                                 <td data-label="Stock">
-                                    @php $stockQty = $product->stockQuantity(); @endphp
+                                    @php $stockQty = (int) ($product->stock_movements_sum_quantity ?? 0); @endphp
                                     <span class="stock-badge {{ $stockQty > 10 ? 'stock-high' : ($stockQty > 0 ? 'stock-medium' : 'stock-low') }}">
                                         {{ $stockQty }} unités
                                     </span>
@@ -258,7 +258,7 @@
                         <a href="{{ route('admin.products.show', $item->id) }}">
                             {{ Str::limit($item->produitCapillaire->nom ?? $item->mecheExtension->marque ?? 'Produit', 28) }}
                         </a>
-                        <span class="stock-count">({{ $item->stockQuantity() }} unités)</span>
+                        <span class="stock-count">({{ (int) ($item->stock_movements_sum_quantity ?? 0) }} unités)</span>
                     </li>
                     @empty
                     <li class="empty-state">Aucun produit faible en stock</li>

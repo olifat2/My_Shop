@@ -37,13 +37,16 @@
 
                 <!-- Image produit -->
                 <div class="product-image">
-                    <img src="{{ asset('img/intro.png') }}" alt="{{ $item->categorie === 'produit_capillaire' ? $item->produitCapillaire->nom : $item->mecheExtension->style }}" loading="lazy">
+                    <img src="{{ $item->image ? asset('storage/'.$item->image) : asset('img/intro.png') }}" alt="{{ $item->categorie === 'produit_capillaire' ? $item->produitCapillaire->nom : $item->mecheExtension->style }}" loading="lazy">
                     <span class="product-badge">Nouveau</span>
                 </div>
 
                 <!-- Informations produit -->
                 <div class="product-info">
                     <h3>{{ $item->categorie === 'produit_capillaire' ? $item->produitCapillaire->nom : $item->mecheExtension->style }}</h3>
+                    @if($item->sku)
+                    <p class="product-sku">SKU : {{ $item->sku }}</p>
+                    @endif
                     <p class="product-category">{{ $item->categorie === 'produit_capillaire' ? ucfirst(str_replace('_', ' ', $item->categorie)) : ucfirst(str_replace('_', ' et ', $item->categorie)) }}</p>
 
                     <!-- Note produit -->

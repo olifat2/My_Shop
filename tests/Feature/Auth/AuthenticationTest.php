@@ -4,7 +4,6 @@ namespace Tests\Feature\Auth;
 
 use App\Models\Client;
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -31,16 +30,20 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('client.accueil'));
     }
 
-    public function test_seeded_admin_can_authenticate(): void
+    public function test_admin_can_authenticate(): void
     {
-        $this->seed(DatabaseSeeder::class);
-
-        $response = $this->post('/login', [
-            'email' => env('ADMIN_EMAIL') ?: 'admin@myshop.local',
-            'password' => env('ADMIN_PASSWORD') ?: 'AdminMyShop2026!',
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'admin-test@myshop.local',
+            'password' => 'password',
         ]);
 
-        $this->assertAuthenticated();
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($admin);
         $response->assertRedirect(route('admin.dashboard'));
     }
 

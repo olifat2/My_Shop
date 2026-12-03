@@ -21,6 +21,9 @@
 
         <!-- En-tête produit -->
         <div class="product-header">
+            @if($product->image)
+            <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->sku ?: 'Produit MyShop' }}" style="max-width:180px;border-radius:8px">
+            @endif
             <h2 class="product-title">
                 {{ $product->categorie === 'produit_capillaire'
                     ? $product->produitCapillaire->nom

@@ -10,7 +10,7 @@ class Product extends Model
 
     protected $fillable = [
         'categorie', 'poids', 'prix_achat', 'prix_unitaire',
-        'stock_minimum', 'actif', 'sku',
+        'stock_minimum', 'actif', 'sku', 'image',
     ];
 
     protected function casts(): array
@@ -23,7 +23,8 @@ class Product extends Model
         ];
     }
 
-    public function mecheExtension() {
+    public function mecheExtension()
+    {
         return $this->hasOne(Meche_Extension::class, 'product_id');
     }
 

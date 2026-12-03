@@ -12,8 +12,7 @@ class Client extends Model
     protected $table = 'clients';
 
     protected $fillable = [
-        'user_id',
-        // Ajouter d'autres infos spécifiques au client si besoin
+        'user_id', 'address_line', 'city', 'postal_code',
     ];
 
     // Relation vers User

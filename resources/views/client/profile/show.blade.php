@@ -32,6 +32,24 @@
                 <p>Adresse email</p>
                 <p>{{ $user->email }}</p>
             </div>
+
+            <div>
+                <p>Téléphone</p>
+                <p>{{ $user->phone ?: 'Non renseigné' }}</p>
+            </div>
+
+            @if($user->imgProfil)
+            <div>
+                <p>Photo de profil</p>
+                <img src="{{ asset('storage/'.$user->imgProfil) }}" alt="Photo de profil" style="max-width:120px">
+            </div>
+            @endif
+
+            <div>
+                <p>Adresse de livraison</p>
+                <p>{{ $user->client->address_line ?: 'Non renseignée' }}</p>
+                <p>{{ trim(($user->client->city ?? '').' '.($user->client->postal_code ?? '')) ?: '' }}</p>
+            </div>
         </div>
 
         <!-- Actions -->

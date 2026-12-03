@@ -85,42 +85,24 @@
         <div class="categories-grid">
             <div class="category-card">
                 <div class="category-icon">💇</div>
-                <h3>Cheveux</h3>
-                <p>Extensions et soins capillaires</p>
-                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
+                <h3>Mèches & extensions</h3>
+                <p>Extensions et styles capillaires</p>
+                <a href="{{ route('catalogue.category', 'meche_extension') }}" class="category-link">Découvrir →</a>
             </div>
             <div class="category-card">
                 <div class="category-icon">💆</div>
-                <h3>Visage</h3>
-                <p>Produits de soin du visage</p>
-                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
+                <h3>Produits capillaires</h3>
+                <p>Soins, huiles et traitements capillaires</p>
+                <a href="{{ route('catalogue.category', 'produit_capillaire') }}" class="category-link">Découvrir →</a>
             </div>
             <div class="category-card">
                 <div class="category-icon">🧴</div>
-                <h3>Corps</h3>
-                <p>Soins du corps complets</p>
-                <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
-            </div>
-            <div class="category-card">
-                <div class="category-icon">💄</div>
-                <h3>Maquillage</h3>
-                <p>Maquillage professionnel</p>
+                <h3>Catalogue complet</h3>
+                <p>Tous les produits disponibles</p>
                 <a href="{{ route('index') }}" class="category-link">Découvrir →</a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Newsletter Section -->
-<section class="newsletter-section">
-    <div class="newsletter-content">
-        <h2>Restez informé de nos offres</h2>
-        <p>Inscrivez-vous à notre newsletter pour recevoir les dernières nouveautés et offres exclusives</p>
-        <form class="newsletter-form" action="#" method="post">
-            @csrf
-            <input type="email" name="email" placeholder="Votre email..." required aria-label="Votre email">
-            <button type="submit" class="btn">S'inscrire</button>
-        </form>
-    </div>
-</section>
 @endsection
