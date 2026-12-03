@@ -15,7 +15,7 @@ MyShop est une application Laravel de gestion commerciale et de vente en ligne.
 
 ## Prérequis
 
-- PHP 8.2+
+- PHP 8.3+
 - Extensions : mbstring, sqlite3/pdo_sqlite, dom, xml, simplexml
 - Composer
 - Node.js 20+
