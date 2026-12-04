@@ -2,31 +2,26 @@
 
 namespace App\Models;
 
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+#[Fillable(['name', 'email', 'password'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $table = 'users';
-
-    protected $fillable = [
-        'firstname',
-        'lastname',
-        'email',
-        'password',
-        'phone',
-        'imgProfil',
-        'role',
-    ];
-
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -34,49 +29,4 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-
-    public function isAdmin()
-    {
-        return $this->role === 'admin';
-    }
-
-    public function isClient()
-    {
-        return $this->role === 'client';
-    }
-
-    // Relations avec les modèles étendus
-    public function client()
-    {
-        return $this->hasOne(Client::class);
-    }
-
-    public function admin()
-    {
-        return $this->hasOne(Admin::class);
-    }
-
-    // Relation vers les commandes (via Client)
-    public function commandes()
-    {
-        return $this->hasManyThrough(
-            Commande::class,
-            Client::class,
-            'user_id',   // clé étrangère dans clients
-            'client_id', // clé étrangère dans commandes
-            'id',        // clé locale dans users
-            'id'         // clé locale dans clients
-        );
-    }
-
-    public function stockMovements()
-    {
-        return $this->hasMany(StockMovement::class);
-    }
-
-    // Exemple : favoris
-    // public function favoris()
-    // {
-    //     return $this->hasMany(Favori::class);
-    // }
 }
