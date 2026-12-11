@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
@@ -20,6 +21,7 @@ use Illuminate\Validation\ValidationException;
     'is_assignable',
     'is_active',
 ])]
+
 class CategoryTemplate extends Model
 {
     /**
@@ -37,6 +39,27 @@ class CategoryTemplate extends Model
     public function domainVersion(): BelongsTo
     {
         return $this->belongsTo(BusinessDomainVersion::class, 'business_domain_version_id');
+    }
+
+    public function attributeAssignments(): HasMany
+    {
+        return $this->hasMany(CategoryAttributeTemplate::class, 'category_template_id')
+            ->orderBy('sort_order');
+    }
+
+    public function attributeTemplates(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            AttributeTemplate::class,
+            'category_attribute_templates',
+            'category_template_id',
+            'attribute_template_id'
+        )->withPivot([
+            'business_domain_version_id',
+            'value_scope',
+            'is_required',
+            'sort_order',
+        ])->withTimestamps()->orderByPivot('sort_order');
     }
 
     public function parent(): BelongsTo

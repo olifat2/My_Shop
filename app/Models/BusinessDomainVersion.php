@@ -49,6 +49,17 @@ class BusinessDomainVersion extends Model
             ->orderBy('sort_order');
     }
 
+    public function attributeTemplates(): HasMany
+    {
+        return $this->hasMany(AttributeTemplate::class, 'business_domain_version_id')
+            ->orderBy('name');
+    }
+
+    public function categoryAttributeTemplates(): HasMany
+    {
+        return $this->hasMany(CategoryAttributeTemplate::class, 'business_domain_version_id');
+    }
+
     public function rootCategories(): HasMany
     {
         return $this->categoryTemplates()->whereNull('parent_id');

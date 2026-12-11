@@ -2,11 +2,11 @@
 
 - **Projet :** MyShop 2.0
 - **Version :** 1.0
-- **Statut :** Conception détaillée proposée pour la première tranche de migrations
+- **Statut :** Référence de conception de la première tranche métier, implémentée localement
 - **Périmètre :** `business_domains`, `business_domain_versions`, `category_templates`
 - **SGBD cible :** PostgreSQL
 
-> Ce document décrit la structure à implémenter. Il ne signifie pas que ces tables existent déjà dans la base locale. Les migrations Laravel initiales (authentification, cache et files de travaux) sont distinctes de cette première tranche métier.
+> Ce document décrit le schéma de référence des trois premières tables métier. Cette première tranche a été intégrée et exécutée localement sur PostgreSQL. Les migrations Laravel initiales (authentification, cache et files de travaux) sont distinctes de cette tranche métier.
 
 ## 1. Objectif et place dans l'architecture
 
@@ -22,7 +22,7 @@ La première configuration prévue est le domaine **Mèches et produits capillai
 | `business_domain_versions` | Versions successives de la configuration d'un domaine.    |
 | `category_templates`       | Catégories modèles appartenant à une version précise. |
 
-Les caractéristiques modèles (`attribute_templates`) et leur association aux catégories (`category_attribute_templates`) seront ajoutées dans une tranche ultérieure. Les catégories effectivement utilisées par une boutique seront stockées séparément dans `store_categories`.
+Les caractéristiques modèles (`attribute_templates`) et leur association aux catégories (`category_attribute_templates`) font l’objet de la deuxième tranche, décrite dans [02-attribute-schema.md](02-attribute-schema.md). Les valeurs réellement saisies pour les produits et les variantes seront traitées dans une tranche ultérieure. Les catégories effectivement utilisées par une boutique seront stockées séparément dans `store_categories`.
 
 ## 2. Conventions générales
 
