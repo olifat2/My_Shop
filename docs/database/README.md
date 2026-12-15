@@ -10,44 +10,48 @@
 
 Tables : `business_domains`, `business_domain_versions`, `category_templates`.
 
-Cette tranche a été implémentée localement, migrée sur la base de développement et testée sur PostgreSQL, selon les validations effectuées dans l'environnement local. Le seeder `HaircareDomainSeeder` crée le domaine `haircare`, sa version initiale `1.0.0` en brouillon et 23 catégories modèles : 7 familles et 16 catégories finales.
+Implémentée localement et commitée par l'utilisateur après exécution des tests PostgreSQL.
 
-Document de conception : [01-reference-domain-schema.md](01-reference-domain-schema.md).
+Document : [01-reference-domain-schema.md](01-reference-domain-schema.md).
 
 ### Tranche 2 — Caractéristiques modèles
 
 Tables : `attribute_templates`, `category_attribute_templates`.
 
-Cette tranche est préparée dans le code et sa spécification est décrite dans [02-attribute-schema.md](02-attribute-schema.md). Le seeder `HaircareAttributeSeeder` crée 15 définitions et 87 associations avec les 16 catégories finales du domaine capillaire.
+Intégrée localement et commitée par l'utilisateur après confirmation que les tests passent. La configuration initiale comporte 15 définitions, 87 associations et 16 catégories finales.
 
-La migration et les tests Laravel de cette tranche doivent encore être exécutés et validés dans l'environnement local avant de considérer l'implémentation comme confirmée.
+Document : [02-attribute-schema.md](02-attribute-schema.md).
 
-Document de répartition : [haircare-attributes.md](../requirements/catalogue/domains/haircare-attributes.md).
+### Tranche 3 — Fondation des boutiques
+
+Tables préparées : `stores`, `store_users`, `store_categories`.
+
+Le schéma métier V0.4 est validé. Les migrations, modèles, service transactionnel de création, Policies et tests sont fournis dans le paquet d'intégration ; leur exécution locale reste à effectuer.
+
+Document : [03-store-foundation-schema.md](03-store-foundation-schema.md).
 
 ## Documents de conception
 
-- [Référentiel des domaines et catégories — première tranche](01-reference-domain-schema.md).
-- [Référentiel des caractéristiques — deuxième tranche](02-attribute-schema.md).
-- [Configuration du domaine capillaire](../requirements/catalogue/domains/haircare.md).
-- [Répartition des caractéristiques du domaine capillaire](../requirements/catalogue/domains/haircare-attributes.md).
+- [Domaines et catégories modèles](01-reference-domain-schema.md).
+- [Caractéristiques modèles](02-attribute-schema.md).
+- [Fondation des boutiques](03-store-foundation-schema.md).
+- [Domaine capillaire](../requirements/catalogue/domains/haircare.md).
+- [Caractéristiques du domaine capillaire](../requirements/catalogue/domains/haircare-attributes.md).
 
 ## Progression prévue
 
-1. **Référentiel du domaine :** `business_domains`, `business_domain_versions`, `category_templates` — première tranche.
-2. **Référentiel des caractéristiques :** `attribute_templates`, `category_attribute_templates` — deuxième tranche.
-3. **Espace boutique :** `stores`, `store_users`, `store_categories` — tranche ultérieure.
-4. **Catalogue produit :** `products`, `product_variants`, valeurs d'attributs, compositions et images — tranches ultérieures.
-5. **Gestion commerciale :** stocks, achats, ventes, inventaires et fournisseurs — tranches ultérieures.
+1. Domaines, versions et catégories modèles.
+2. Définitions et associations de caractéristiques.
+3. Boutiques, membres et catégories locales.
+4. Produits, variantes, valeurs de caractéristiques et compositions.
+5. Images et médias.
+6. Gestion commerciale : stocks, achats, ventes, inventaires et fournisseurs.
 
-Cette liste décrit l'ordre de conception et de développement ; elle ne signifie pas que les tables des tranches ultérieures existent déjà.
+## Principes communs
 
-## Principes d'architecture
-
-- PostgreSQL est la base de référence pour le développement et la production.
-- Les migrations Laravel sont la source de vérité du schéma réellement déployé.
-- Les configurations publiées sont immuables ; une évolution officielle passe par une nouvelle version.
-- Les catégories et caractéristiques modèles d'une version doivent appartenir à la même version de domaine.
-- Les valeurs des caractéristiques produit et variante seront stockées séparément.
-- Les portées `product` et `variant` sont définies par l'association entre une catégorie et une caractéristique.
-- Les migrations de développement sont additives. Ne pas utiliser `migrate:fresh` sur la base de développement existante.
-- Les tests utilisent une base PostgreSQL dédiée (`myshop_v2_test`) et ne doivent pas toucher à `myshop_v2`.
+- PostgreSQL est la base de référence.
+- Les migrations sont additives ; ne pas utiliser `migrate:fresh` sur la base de développement.
+- Les tests utilisent la base PostgreSQL dédiée `myshop_v2_test` et ne doivent pas toucher à `myshop_v2`.
+- Les configurations de domaine publiées sont immuables ; une évolution officielle passe par une nouvelle version.
+- Les catégories et caractéristiques modèles sont communes ; les données opérationnelles futures sont cloisonnées par `store_id`.
+- Les valeurs de caractéristiques des produits et des variantes sont distinctes selon leur portée.

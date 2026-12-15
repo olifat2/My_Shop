@@ -41,6 +41,11 @@ class CategoryTemplate extends Model
         return $this->belongsTo(BusinessDomainVersion::class, 'business_domain_version_id');
     }
 
+    public function storeCategories(): HasMany
+    {
+        return $this->hasMany(StoreCategory::class, 'category_template_id');
+    }
+
     public function attributeAssignments(): HasMany
     {
         return $this->hasMany(CategoryAttributeTemplate::class, 'category_template_id')

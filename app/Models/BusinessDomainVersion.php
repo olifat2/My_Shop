@@ -43,6 +43,11 @@ class BusinessDomainVersion extends Model
         return $this->belongsTo(BusinessDomain::class, 'business_domain_id');
     }
 
+    public function stores(): HasMany
+    {
+        return $this->hasMany(Store::class, 'business_domain_version_id');
+    }
+
     public function categoryTemplates(): HasMany
     {
         return $this->hasMany(CategoryTemplate::class, 'business_domain_version_id')
