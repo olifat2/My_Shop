@@ -10,7 +10,7 @@
 
 Tables : `business_domains`, `business_domain_versions`, `category_templates`.
 
-Implémentée localement et commitée par l'utilisateur après exécution des tests PostgreSQL.
+Implémentée, commitée et validée localement avec les tests PostgreSQL.
 
 Document : [01-reference-domain-schema.md](01-reference-domain-schema.md).
 
@@ -18,15 +18,15 @@ Document : [01-reference-domain-schema.md](01-reference-domain-schema.md).
 
 Tables : `attribute_templates`, `category_attribute_templates`.
 
-Intégrée localement et commitée par l'utilisateur après confirmation que les tests passent. La configuration initiale comporte 15 définitions, 87 associations et 16 catégories finales.
+Implémentée, commitée et validée localement avec les tests PostgreSQL. La configuration initiale comporte 15 définitions, 87 associations et 16 catégories finales.
 
 Document : [02-attribute-schema.md](02-attribute-schema.md).
 
 ### Tranche 3 — Fondation des boutiques
 
-Tables préparées : `stores`, `store_users`, `store_categories`.
+Tables : `stores`, `store_users`, `store_categories`.
 
-Le schéma métier V0.4 est validé. Les migrations, modèles, service transactionnel de création, Policies et tests sont fournis dans le paquet d'intégration ; leur exécution locale reste à effectuer.
+Implémentée et commitée sur `feature/business-domain-foundation`. Les trois migrations, les modèles, le service transactionnel de création, les Policies et les tests sont intégrés. Les migrations ont été exécutées localement et les 23 tests de `StoreFoundationTest` passent sur PostgreSQL.
 
 Document : [03-store-foundation-schema.md](03-store-foundation-schema.md).
 

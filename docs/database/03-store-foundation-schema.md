@@ -2,16 +2,16 @@
 
 - **Projet :** MyShop 2.0
 - **Version du document :** 0.4
-- **Statut :** Conception métier validée ; implémentation préparée, à valider dans le dépôt local
+- **Statut :** Implémentée et validée localement ; migrations exécutées et 23 tests de `StoreFoundationTest` réussis sur PostgreSQL (confirmation utilisateur)
 - **Périmètre :** `stores`, `store_users`, `store_categories`
 - **SGBD cible :** PostgreSQL
 - **Dépendances :** `users`, `business_domain_versions`, `business_domains`, `category_templates`
-- **Migrations Laravel préparées :**
-  - `2026_12_14_000001_create_stores_table`
-  - `2026_12_14_000002_create_store_users_table`
-  - `2026_12_14_000003_create_store_categories_table`
+- **Migrations Laravel intégrées :**
+  - `2026_12_15_135419_create_stores_table.php`
+  - `2026_12_15_135426_create_store_categories_table.php`
+  - `2026_12_15_135434_create_store_users_table.php`
 
-> Ce document décrit une conception. Il ne signifie pas que les tables sont déjà présentes dans la base locale. Les migrations ne doivent être créées qu'après validation du schéma et des règles métier.
+> Cette conception est matérialisée par les migrations, modèles, service transactionnel, Policies et tests présents dans la branche `feature/business-domain-foundation`. Les migrations ont été exécutées localement sur PostgreSQL et les 23 tests de `StoreFoundationTest` ont été confirmés comme réussis. Les migrations Laravel restent la source de vérité du schéma déployé.
 
 ## 1. Objectif et place dans l'architecture
 
@@ -302,4 +302,4 @@ Les décisions suivantes sont confirmées pour la V1 :
 7. **Isolation :** les catégories locales appartiennent à une seule boutique ; les futures données de catalogue devront également être cloisonnées par `store_id`.
 8. **Atomicité :** création de la boutique, appartenance `manager` de la propriétaire et initialisation des catégories dans une même transaction.
 
-La conception métier de cette tranche est validée. Les types, clés étrangères, contraintes, index et comportements inter-tables seront maintenant matérialisés dans les migrations PostgreSQL, les modèles, les services applicatifs et les tests. Les règles qui dépendent de plusieurs lignes ou tables resteront vérifiées par les services et leurs tests lorsqu'un simple `CHECK` ou une clé étrangère ne suffit pas.
+La conception métier de cette tranche est implémentée dans les migrations PostgreSQL, les modèles, le service applicatif transactionnel, les Policies et les tests de la branche `feature/business-domain-foundation`. Les migrations ont été exécutées localement et les 23 tests de `StoreFoundationTest` ont été confirmés comme réussis. Les règles qui dépendent de plusieurs lignes ou tables restent vérifiées par les services et leurs tests lorsqu'un simple `CHECK` ou une clé étrangère ne suffit pas.
