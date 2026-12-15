@@ -23,6 +23,7 @@ class Store extends Model
 {
     protected $attributes = [
         'is_active' => true,
+        'currency_code' => 'XOF',
     ];
 
     public function domainVersion(): BelongsTo
