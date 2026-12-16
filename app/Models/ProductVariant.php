@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Validation\ValidationException;
 
 #[Fillable([
@@ -19,7 +20,6 @@ use Illuminate\Validation\ValidationException;
     'is_default',
     'is_active',
 ])]
-
 class ProductVariant extends Model
 {
     protected $attributes = [
@@ -42,6 +42,30 @@ class ProductVariant extends Model
         return $this->hasMany(ProductVariantComponent::class, 'product_variant_id')
             ->orderBy('sort_order')
             ->orderBy('id');
+    }
+
+    /** Images that illustrate this specific variant. */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class, 'product_variant_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function primaryImage(): HasOne
+    {
+        return $this->hasOne(ProductImage::class, 'product_variant_id')
+            ->where('is_primary', true);
+    }
+
+    /**
+     * Resolve the variant's own primary image, falling back to the product's
+     * general primary image when the variant has no dedicated cover.
+     */
+    public function coverImage(): ?ProductImage
+    {
+        return $this->primaryImage()->first()
+            ?? $this->product()->first()?->primaryImage()->first();
     }
 
     public function scopeActive(Builder $query): void

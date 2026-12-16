@@ -34,9 +34,17 @@ Document : [03-store-foundation-schema.md](03-store-foundation-schema.md).
 
 Évolution additive de `stores` (`currency_code`) et tables `products`, `product_variants`, `product_attribute_values`, `variant_attribute_values`, `product_variant_components`.
 
-Le paquet d'implémentation comprend les migrations, modèles Eloquent, services transactionnels, Policy, tests et documentation. L'exécution des migrations et des tests dans l'environnement local reste à confirmer.
+Implémentée et commitée. Les tests ciblés et la suite locale ont été confirmés comme réussis.
 
 Document : [04-product-catalogue-schema.md](04-product-catalogue-schema.md).
+
+### Tranche 5 — Images des produits et variantes
+
+Une migration ajoute une clé unique composite complémentaire à `product_variants` et crée `product_images`.
+
+Paquet préparé : migration, modèle Eloquent, relations sur `Product` et `ProductVariant`, Policy, services de téléversement/principal/réorganisation/suppression, tests et documentation. L'exécution PostgreSQL et les tests dans l'environnement local restent à confirmer.
+
+Document : [05-product-images-schema.md](05-product-images-schema.md).
 
 ## Progression prévue
 
@@ -55,3 +63,4 @@ Document : [04-product-catalogue-schema.md](04-product-catalogue-schema.md).
 - Les configurations de domaine publiées sont immuables ; une évolution officielle passe par une nouvelle version.
 - Les catégories et caractéristiques modèles sont communes ; les données opérationnelles sont cloisonnées par `store_id`.
 - Les valeurs de caractéristiques des produits et des variantes sont distinctes selon leur portée.
+- Les images sont conservées sur le disque privé ; aucun chemin de stockage ne doit être exposé comme URL publique directe.

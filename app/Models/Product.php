@@ -19,7 +19,6 @@ use Illuminate\Validation\ValidationException;
     'description',
     'status',
 ])]
-
 class Product extends Model
 {
     public const STATUS_DRAFT = 'draft';
@@ -69,6 +68,30 @@ class Product extends Model
     public function attributeValues(): HasMany
     {
         return $this->hasMany(ProductAttributeValue::class, 'product_id');
+    }
+
+    /** All general and variant-specific images belonging to this product. */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class, 'product_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    /** Images shared by the product's variants. */
+    public function generalImages(): HasMany
+    {
+        return $this->hasMany(ProductImage::class, 'product_id')
+            ->whereNull('product_variant_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function primaryImage(): HasOne
+    {
+        return $this->hasOne(ProductImage::class, 'product_id')
+            ->whereNull('product_variant_id')
+            ->where('is_primary', true);
     }
 
     public function scopeActive(Builder $query): void
