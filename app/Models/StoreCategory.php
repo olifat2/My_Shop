@@ -57,6 +57,11 @@ class StoreCategory extends Model
             ->orderBy('name');
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'store_category_id');
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);

@@ -26,17 +26,17 @@ Document : [02-attribute-schema.md](02-attribute-schema.md).
 
 Tables : `stores`, `store_users`, `store_categories`.
 
-Implémentée et commitée sur `feature/business-domain-foundation`. Les trois migrations, les modèles, le service transactionnel de création, les Policies et les tests sont intégrés. Les migrations ont été exécutées localement et les 23 tests de `StoreFoundationTest` passent sur PostgreSQL.
+Implémentée, commitée et validée localement avec les migrations et les 23 tests de `StoreFoundationTest`.
 
 Document : [03-store-foundation-schema.md](03-store-foundation-schema.md).
 
-## Documents de conception
+### Tranche 4 — Fondation du catalogue
 
-- [Domaines et catégories modèles](01-reference-domain-schema.md).
-- [Caractéristiques modèles](02-attribute-schema.md).
-- [Fondation des boutiques](03-store-foundation-schema.md).
-- [Domaine capillaire](../requirements/catalogue/domains/haircare.md).
-- [Caractéristiques du domaine capillaire](../requirements/catalogue/domains/haircare-attributes.md).
+Évolution additive de `stores` (`currency_code`) et tables `products`, `product_variants`, `product_attribute_values`, `variant_attribute_values`, `product_variant_components`.
+
+Le paquet d'implémentation comprend les migrations, modèles Eloquent, services transactionnels, Policy, tests et documentation. L'exécution des migrations et des tests dans l'environnement local reste à confirmer.
+
+Document : [04-product-catalogue-schema.md](04-product-catalogue-schema.md).
 
 ## Progression prévue
 
@@ -53,5 +53,5 @@ Document : [03-store-foundation-schema.md](03-store-foundation-schema.md).
 - Les migrations sont additives ; ne pas utiliser `migrate:fresh` sur la base de développement.
 - Les tests utilisent la base PostgreSQL dédiée `myshop_v2_test` et ne doivent pas toucher à `myshop_v2`.
 - Les configurations de domaine publiées sont immuables ; une évolution officielle passe par une nouvelle version.
-- Les catégories et caractéristiques modèles sont communes ; les données opérationnelles futures sont cloisonnées par `store_id`.
+- Les catégories et caractéristiques modèles sont communes ; les données opérationnelles sont cloisonnées par `store_id`.
 - Les valeurs de caractéristiques des produits et des variantes sont distinctes selon leur portée.

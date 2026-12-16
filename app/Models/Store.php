@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 #[Fillable([
     'business_domain_version_id',
     'name',
+    'currency_code',
     'slug',
     'description',
     'is_active',
@@ -57,6 +58,11 @@ class Store extends Model
             ->orderBy('name');
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'store_id');
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
@@ -71,10 +77,24 @@ class Store extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Store $store): void {
+            if (! is_string($store->currency_code) || preg_match('/^[A-Z]{3}$/D', $store->currency_code) !== 1) {
+                throw ValidationException::withMessages([
+                    'currency_code' => 'Le code devise doit contenir trois lettres majuscules.',
+                ]);
+            }
+        });
+
         static::updating(function (Store $store): void {
             if ($store->isDirty('business_domain_version_id')) {
                 throw ValidationException::withMessages([
                     'business_domain_version_id' => 'La version de domaine d\'une boutique ne peut pas être changée par une modification ordinaire.',
+                ]);
+            }
+
+            if ($store->isDirty('currency_code') && Product::query()->where('store_id', $store->getKey())->exists()) {
+                throw ValidationException::withMessages([
+                    'currency_code' => 'La devise ne peut pas être modifiée après la création de produits. Une conversation monétaire dédiée serait nécessaire.',
                 ]);
             }
         });

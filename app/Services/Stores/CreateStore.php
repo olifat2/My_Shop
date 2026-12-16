@@ -15,12 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class CreateStore
 {
-    /**
-     * Create a store, its initial manager membership and its local categories
-     * as one atomic operation.
-     *
-     * @param  array<string, mixed>  $attributes
-     */
+    /** @param array<string, mixed> $attributes */
     public function handle(User $manager, array $attributes): Store
     {
         if (! $manager->exists) {
@@ -34,6 +29,7 @@ class CreateStore
             'name' => ['required', 'string', 'max:150'],
             'slug' => ['required', 'string', 'max:160', 'unique:stores,slug'],
             'description' => ['nullable', 'string'],
+            'currency_code' => ['sometimes', 'required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
         ])->validate();
 
         return DB::transaction(function () use ($manager, $validated): Store {
@@ -64,6 +60,7 @@ class CreateStore
                 'name' => $validated['name'],
                 'slug' => $validated['slug'],
                 'description' => $validated['description'] ?? null,
+                'currency_code' => $validated['currency_code'] ?? 'XOF',
                 'is_active' => true,
             ]);
 
@@ -110,34 +107,20 @@ class CreateStore
 
             $parent = $templatesById->get((int) $template->parent_id);
 
-            if ($parent === null) {
+            if ($parent === null || $parent->parent_id !== null || $parent->is_assignable || ! $template->is_assignable) {
                 throw ValidationException::withMessages([
-                    'categories' => 'Une catégorie active dépend d’une catégorie parente inactive ou absente.',
-                ]);
-            }
-
-            if ($parent->parent_id !== null || $parent->is_assignable) {
-                throw ValidationException::withMessages([
-                    'categories' => 'La hiérarchie des catégories modèles dépasse deux niveaux ou possède une famille sélectionnable.',
-                ]);
-            }
-
-            if (! $template->is_assignable) {
-                throw ValidationException::withMessages([
-                    'categories' => 'Une catégorie enfant doit être sélectionnable.',
+                    'categories' => 'La hiérarchie des catégories modèles est invalide.',
                 ]);
             }
         }
 
         $localIdsByTemplateId = [];
 
-        // Create root categories first, so local children can reference local parents.
         foreach ($templates->whereNull('parent_id') as $template) {
             $local = $this->createLocalCategory($store, $versionId, $template, null);
             $localIdsByTemplateId[(int) $template->id] = (int) $local->id;
         }
 
-        // The validated source hierarchy is at most two levels deep.
         foreach ($templates->whereNotNull('parent_id') as $template) {
             $parentLocalId = $localIdsByTemplateId[(int) $template->parent_id] ?? null;
 

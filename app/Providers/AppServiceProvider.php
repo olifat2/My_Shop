@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Product;
 use App\Models\Store;
 use App\Models\StoreCategory;
+use App\Policies\ProductPolicy;
 use App\Policies\StoreCategoryPolicy;
 use App\Policies\StorePolicy;
 use Illuminate\Support\Facades\Gate;
@@ -26,5 +28,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Store::class, StorePolicy::class);
         Gate::policy(StoreCategory::class, StoreCategoryPolicy::class);
+        Gate::policy(Product::class, ProductPolicy::class);
     }
 }
