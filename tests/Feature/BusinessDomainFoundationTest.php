@@ -73,30 +73,30 @@ class BusinessDomainFoundationTest extends TestCase
     {
         $domain = BusinessDomain::create(['code' => 'haircare', 'name' => 'Capillaire']);
         $firstVersion = $domain->versions()->create(['version' => '1.0.0']);
-        $firstVersion->update([
-            'status' => BusinessDomainVersion::STATUS_PUBLISHED,
-            'is_default_for_new_stores' => true,
-            'published_at' => now(),
-        ]);
         $secondVersion = $domain->versions()->create(['version' => '1.1.0']);
+        $this->addSelectableCategory($firstVersion, 'products');
+        $this->addSelectableCategory($secondVersion, 'products');
+
+        $publisher = app(PublishBusinessDomainVersion::class);
+        $publisher->handle($firstVersion, true);
+        $secondPublished = $publisher->handle($secondVersion, false);
 
         $this->expectException(QueryException::class);
 
-        $secondVersion->update([
-            'status' => BusinessDomainVersion::STATUS_PUBLISHED,
-            'is_default_for_new_stores' => true,
-            'published_at' => now(),
-        ]);
+        $secondPublished->is_default_for_new_stores = true;
+        $secondPublished->save();
     }
 
     public function test_publishing_a_new_default_version_replaces_the_previous_default_atomically(): void
     {
         $domain = BusinessDomain::create(['code' => 'haircare', 'name' => 'Capillaire']);
         $firstVersion = $domain->versions()->create(['version' => '1.0.0']);
+        $secondVersion = $domain->versions()->create(['version' => '1.1.0']);
+        $this->addSelectableCategory($firstVersion, 'products');
+        $this->addSelectableCategory($secondVersion, 'products');
+
         $publisher = app(PublishBusinessDomainVersion::class);
         $publishedFirst = $publisher->handle($firstVersion, true);
-
-        $secondVersion = $domain->versions()->create(['version' => '1.1.0']);
         $publishedSecond = $publisher->handle($secondVersion, true);
 
         $this->assertTrue($publishedSecond->isPublished());
@@ -217,19 +217,37 @@ class BusinessDomainFoundationTest extends TestCase
 
     public function test_published_version_metadata_is_immutable(): void
     {
-        $domain = BusinessDomain::create(['code' => 'haircare', 'name' => 'Capillaire']);
-        $version = $domain->versions()->create([
-            'version' => '1.0.0',
-            'release_notes' => 'Première configuration.',
-        ]);
-        $version->update([
-            'status' => BusinessDomainVersion::STATUS_PUBLISHED,
-            'published_at' => now(),
+        $domain = BusinessDomain::create([
+            'code' => 'haircare',
+            'name' => 'Capillaire',
         ]);
 
+        $now = now();
+
+        // Créer directement une version déjà publiée en base.
+        $versionId = DB::table('business_domain_versions')->insertGetId([
+            'business_domain_id' => $domain->id,
+            'version' => '1.0.0',
+            'status' => BusinessDomainVersion::STATUS_PUBLISHED,
+            'is_default_for_new_stores' => false,
+            'release_notes' => 'Première configuration.',
+            'published_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $version = BusinessDomainVersion::query()->findOrFail($versionId);
+
+        $this->assertSame(
+            BusinessDomainVersion::STATUS_PUBLISHED,
+            $version->getRawOriginal('status')
+        );
+
+        // Tenter de modifier les métadonnées.
         $version->release_notes = 'Modification interdite.';
 
         $this->expectException(ValidationException::class);
+
         $version->save();
     }
 
@@ -244,15 +262,25 @@ class BusinessDomainFoundationTest extends TestCase
             'is_assignable' => true,
         ]);
 
-        $version->update([
-            'status' => BusinessDomainVersion::STATUS_PUBLISHED,
-            'published_at' => now(),
-        ]);
+        app(PublishBusinessDomainVersion::class)->handle($version, false);
 
         $category->name = 'Nom modifié';
 
         $this->expectException(ValidationException::class);
         $category->save();
+    }
+
+    private function addSelectableCategory(BusinessDomainVersion $version, string $code): void
+    {
+        $version->categoryTemplates()->create([
+            'parent_id' => null,
+            'code' => $code,
+            'name' => ucfirst($code),
+            'slug' => $code,
+            'sort_order' => 1,
+            'is_assignable' => true,
+            'is_active' => true,
+        ]);
     }
 
     public function test_category_cannot_be_its_own_parent(): void
@@ -298,10 +326,7 @@ class BusinessDomainFoundationTest extends TestCase
         $seeder->run();
 
         $version = BusinessDomainVersion::query()->firstOrFail();
-        $version->update([
-            'status' => BusinessDomainVersion::STATUS_PUBLISHED,
-            'published_at' => now(),
-        ]);
+        app(PublishBusinessDomainVersion::class)->handle($version, false);
 
         $categoryCount = $version->categoryTemplates()->count();
         $seeder->run();

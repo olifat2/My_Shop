@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\BusinessDomains\ValidateBusinessDomainVersion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,6 @@ use Illuminate\Validation\ValidationException;
     'release_notes',
     'published_at',
 ])]
-
 class BusinessDomainVersion extends Model
 {
     public const STATUS_DRAFT = 'draft';
@@ -27,9 +27,13 @@ class BusinessDomainVersion extends Model
     public const STATUS_DEPRECATED = 'deprecated';
 
     /**
+     * One-time approval set by PublishBusinessDomainVersion after the
+     * validation service has passed inside the publication transaction.
+     */
+    private bool $publicationValidationPassed = false;
+
+    /**
      * Keep Eloquent's in-memory defaults aligned with the database defaults.
-     * Database defaults are applied only by the INSERT statement, after the
-     * model's `saving` event has already run.
      *
      * @var array<string, mixed>
      */
@@ -80,6 +84,19 @@ class BusinessDomainVersion extends Model
         return $this->status === self::STATUS_PUBLISHED;
     }
 
+    public function markPublicationAsValidated(): void
+    {
+        $this->publicationValidationPassed = true;
+    }
+
+    public function consumePublicationValidation(): bool
+    {
+        $approved = $this->publicationValidationPassed;
+        $this->publicationValidationPassed = false;
+
+        return $approved;
+    }
+
     protected function casts(): array
     {
         return [
@@ -91,6 +108,27 @@ class BusinessDomainVersion extends Model
     protected static function booted(): void
     {
         static::saving(function (BusinessDomainVersion $version): void {
+            if ($version->exists && $version->isDirty('business_domain_id')) {
+                throw ValidationException::withMessages([
+                    'business_domain_id' => 'Une version ne peut pas être déplacée vers un autre domaine après sa création.',
+                ]);
+            }
+
+            if ($version->exists
+                && $version->getRawOriginal('status') === self::STATUS_DRAFT
+                && $version->status === self::STATUS_PUBLISHED
+                && ! $version->consumePublicationValidation()) {
+                $validation = app(
+                    ValidateBusinessDomainVersion::class
+                )->handle($version);
+
+                if (! $validation->isValid) {
+                    throw ValidationException::withMessages([
+                        'domain_version' => $validation->errors,
+                    ]);
+                }
+            }
+
             if (! in_array($version->status, [
                 self::STATUS_DRAFT,
                 self::STATUS_PUBLISHED,
@@ -137,7 +175,7 @@ class BusinessDomainVersion extends Model
                 return;
             }
 
-            $originalStatus = $version->getOriginal('status');
+            $originalStatus = $version->getRawOriginal('status');
 
             if ($originalStatus === self::STATUS_DRAFT
                 && ! in_array($version->status, [self::STATUS_DRAFT, self::STATUS_PUBLISHED], true)) {

@@ -11,6 +11,7 @@ use App\Models\StoreUser;
 use App\Models\User;
 use App\Policies\StoreCategoryPolicy;
 use App\Policies\StorePolicy;
+use App\Services\BusinessDomains\PublishBusinessDomainVersion;
 use App\Services\Stores\CreateStore;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -107,7 +108,12 @@ class StoreFoundationTest extends TestCase
 
     public function test_creation_rejects_an_inactive_business_domain(): void
     {
-        $version = $this->makeDomainVersion(domainActive: false);
+        $version = $this->makeDomainVersion();
+
+        $version->domain()->update([
+            'is_active' => false,
+        ]);
+
         $manager = User::factory()->create();
 
         try {
@@ -125,7 +131,16 @@ class StoreFoundationTest extends TestCase
 
     public function test_creation_rolls_back_when_the_published_version_has_no_active_categories(): void
     {
-        $version = $this->makeDomainVersion(withCategories: false);
+        $version = $this->makeDomainVersion();
+
+        DB::table('category_templates')
+            ->where('business_domain_version_id', $version->id)
+            ->where('is_active', true)
+            ->update([
+                'is_active' => false,
+                'updated_at' => now(),
+            ]);
+
         $manager = User::factory()->create();
 
         try {
@@ -151,9 +166,14 @@ class StoreFoundationTest extends TestCase
             ->firstOrFail();
         $root->is_active = false;
         $root->save();
-        $version->status = BusinessDomainVersion::STATUS_PUBLISHED;
-        $version->published_at = now();
-        $version->save();
+        // Simule une ancienne donnée incohérente afin de conserver le test
+        // défensif de CreateStore, même si la publication normale la bloque.
+        DB::table('business_domain_versions')
+            ->where('id', $version->id)
+            ->update([
+                'status' => BusinessDomainVersion::STATUS_PUBLISHED,
+                'published_at' => now(),
+            ]);
         $manager = User::factory()->create();
 
         try {
@@ -569,9 +589,7 @@ class StoreFoundationTest extends TestCase
         }
 
         if ($published) {
-            $version->status = BusinessDomainVersion::STATUS_PUBLISHED;
-            $version->published_at = now();
-            $version->save();
+            $version = app(PublishBusinessDomainVersion::class)->handle($version, false);
         }
 
         return $version->fresh();

@@ -7,6 +7,7 @@ use App\Models\BusinessDomain;
 use App\Models\BusinessDomainVersion;
 use App\Models\CategoryAttributeTemplate;
 use App\Models\CategoryTemplate;
+use App\Services\BusinessDomains\PublishBusinessDomainVersion;
 use Database\Seeders\HaircareAttributeSeeder;
 use Database\Seeders\HaircareDomainSeeder;
 use Illuminate\Database\QueryException;
@@ -344,9 +345,7 @@ class HaircareAttributeFoundationTest extends TestCase
     public function test_attributes_and_assignments_are_immutable_after_publication(): void
     {
         $version = $this->haircareVersion();
-        $version->status = BusinessDomainVersion::STATUS_PUBLISHED;
-        $version->published_at = now();
-        $version->save();
+        app(PublishBusinessDomainVersion::class)->handle($version, false);
 
         $attribute = $version->attributeTemplates()->where('code', 'net_weight')->firstOrFail();
         $attribute->name = 'Poids modifié';
@@ -384,9 +383,7 @@ class HaircareAttributeFoundationTest extends TestCase
         $attribute->name = 'Poids net personnalisé avant publication';
         $attribute->save();
 
-        $version->status = BusinessDomainVersion::STATUS_PUBLISHED;
-        $version->published_at = now();
-        $version->save();
+        app(PublishBusinessDomainVersion::class)->handle($version, false);
 
         $this->seed(HaircareAttributeSeeder::class);
 

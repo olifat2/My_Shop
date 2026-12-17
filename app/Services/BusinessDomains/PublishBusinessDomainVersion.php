@@ -10,8 +10,8 @@ use Illuminate\Validation\ValidationException;
 class PublishBusinessDomainVersion
 {
     /**
-     * Publish a draft version and optionally make it the default for new stores.
-     * The old default is cleared in the same transaction before the new one is set.
+     * Publish a validated draft version and optionally make it the default
+     * for new stores. The old default is cleared in the same transaction.
      */
     public function handle(
         BusinessDomainVersion $version,
@@ -35,11 +35,23 @@ class PublishBusinessDomainVersion
                 ]);
             }
 
+            $validation = app(ValidateBusinessDomainVersion::class)->handle($lockedVersion);
+
+            if (! $validation->isValid) {
+                throw ValidationException::withMessages([
+                    'domain_version' => $validation->errors,
+                ]);
+            }
+
             if ($makeDefaultForNewStores && ! $domain->is_active) {
                 throw ValidationException::withMessages([
                     'business_domain_id' => 'Un domaine inactif ne peut pas recevoir de version par défaut.',
                 ]);
             }
+
+            // The model validates direct Eloquent draft -> published transitions
+            // too. This one-time marker avoids running the validator twice here.
+            $lockedVersion->markPublicationAsValidated();
 
             if ($makeDefaultForNewStores) {
                 BusinessDomainVersion::query()
@@ -54,6 +66,6 @@ class PublishBusinessDomainVersion
             $lockedVersion->save();
 
             return $lockedVersion->fresh();
-        });
+        }, 3);
     }
 }
