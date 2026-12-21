@@ -1,32 +1,30 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accueil · {{ config('app.name', 'MyShop') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600">MyShop</p>
-                <p class="mt-1 text-lg font-bold">{{ $store->name }}</p>
-            </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">Quitter</button>
-            </form>
+@extends('layouts.app')
+
+@section('title', 'Accueil')
+
+@section('content')
+    @if (session('status'))
+        <div role="status" class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium leading-6 text-emerald-800">
+            {{ session('status') }}
         </div>
-    </header>
-    <main class="mx-auto max-w-3xl px-4 py-8">
-        <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-            <p class="text-sm text-slate-500">Bonjour {{ $user->name }},</p>
-            <h1 class="mt-2 text-2xl font-bold">Votre espace de gestion</h1>
-            <p class="mt-3 text-sm leading-6 text-slate-600">
-                La connexion et la sélection de boutique sont opérationnelles. Les écrans du catalogue produits seront ajoutés dans la prochaine tranche.
-            </p>
-        </section>
-    </main>
-</body>
-</html>
+    @endif
+
+    <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+        <p class="text-sm text-slate-500">Bonjour {{ $user->name }},</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Votre espace de gestion</h1>
+        <p class="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+            Gérez le catalogue de votre boutique et ajoutez progressivement vos produits et leurs variantes.
+        </p>
+
+        <a href="{{ route('products.create') }}" class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-indigo-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto">
+            Ajouter un produit
+        </a>
+    </section>
+
+    <section class="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5">
+        <h2 class="font-semibold text-slate-800">Catalogue produits</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-600">
+            La création de fiches et de variantes est disponible. La consultation et la gestion complète du catalogue seront ajoutées dans une prochaine étape.
+        </p>
+    </section>
+@endsection

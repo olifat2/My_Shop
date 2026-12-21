@@ -30,6 +30,11 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(EnsureActiveManagerStore::class)->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+        Route::get('/products/create', [ProductCreationController::class, 'create'])
+            ->name('products.create');
+        Route::post('/products', [ProductCreationController::class, 'store'])
+            ->name('products.store');
+
         Route::prefix('products/create')->name('products.create.')->group(function (): void {
             Route::get('/categories', [ProductCreationController::class, 'categories'])
                 ->name('categories');

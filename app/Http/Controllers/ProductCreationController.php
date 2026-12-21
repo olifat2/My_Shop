@@ -3,12 +3,41 @@
 namespace App\Http\Controllers;
 
 use App\Models\StoreCategory;
+use App\Services\Products\CreateProduct;
 use App\Services\Products\GetProductAttributeSchema;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProductCreationController extends Controller
 {
+    public function create(Request $request): View
+    {
+        return view('products.create', [
+            'store' => $request->attributes->get('activeStore'),
+        ]);
+    }
+
+    public function store(Request $request, CreateProduct $createProduct): RedirectResponse
+    {
+        $store = $request->attributes->get('activeStore');
+
+        $product = $createProduct->handle(
+            $request->user(),
+            $store,
+            $request->except(['_token', '_method'])
+        );
+
+        return redirect()
+            ->route('products.create')
+            ->with('status', sprintf(
+                'Le produit « %s » a été enregistré en brouillon (référence #%d).',
+                $product->name,
+                $product->id
+            ));
+    }
+
     public function categories(Request $request): JsonResponse
     {
         $store = $request->attributes->get('activeStore');
