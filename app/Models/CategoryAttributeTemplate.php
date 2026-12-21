@@ -77,8 +77,8 @@ class CategoryAttributeTemplate extends Model
                 ]);
             }
 
-           if ($category !== null && $attribute !== null
-                && (int) $category->business_domain_version_id !== (int) $attribute->business_domain_version_id) {
+            if ($category !== null && $attribute !== null
+                 && (int) $category->business_domain_version_id !== (int) $attribute->business_domain_version_id) {
                 throw ValidationException::withMessages([
                     'attribute_template_id' => 'La catégorie et la caractéristique doivent appartenir à la même version du domaine.',
                 ]);

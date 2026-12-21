@@ -363,7 +363,7 @@ class ProductCatalogueFoundationTest extends TestCase
             'name' => 'Produit protégé',
             'variants' => [['price' => 1000]],
         ]);
-        $policy = new ProductPolicy();
+        $policy = new ProductPolicy;
 
         $this->assertTrue($policy->viewAny($manager, $store));
         $this->assertTrue($policy->create($manager, $store));

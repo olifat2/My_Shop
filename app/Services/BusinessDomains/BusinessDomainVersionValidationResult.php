@@ -5,17 +5,16 @@ namespace App\Services\BusinessDomains;
 final readonly class BusinessDomainVersionValidationResult
 {
     /**
-     * @param list<string> $errors
-     * @param list<string> $warnings
-     * @param array<string, int> $counts
+     * @param  list<string>  $errors
+     * @param  list<string>  $warnings
+     * @param  array<string, int>  $counts
      */
     public function __construct(
         public bool $isValid,
         public array $errors,
         public array $warnings,
         public array $counts,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{

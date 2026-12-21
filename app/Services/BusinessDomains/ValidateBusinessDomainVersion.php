@@ -117,12 +117,14 @@ class ValidateBusinessDomainVersion
                 if ($activeChildren === [] && ! $category->is_assignable) {
                     $errors[] = "{$label} est une famille sans sous-catégorie active et n'est pas sélectionnable.";
                 }
+
                 continue;
             }
 
             $parent = $categories->get((int) $category->parent_id);
             if ($parent === null) {
                 $errors[] = "{$label} référence une catégorie parente absente de cette version.";
+
                 continue;
             }
             if (! $parent->is_active) {
@@ -169,6 +171,7 @@ class ValidateBusinessDomainVersion
             }
             if (! in_array($attribute->data_type, AttributeTemplate::TYPES, true)) {
                 $errors[] = "{$label} utilise un type de donnée non pris en charge.";
+
                 continue;
             }
 
@@ -184,6 +187,7 @@ class ValidateBusinessDomainVersion
                 $options = $attribute->options;
                 if (! is_array($options) || $options === [] || ! array_is_list($options)) {
                     $errors[] = "{$label} doit proposer une liste d'options non vide et correctement structurée.";
+
                     continue;
                 }
 
@@ -196,10 +200,12 @@ class ValidateBusinessDomainVersion
                         || ! is_string($option['label'])
                         || trim($option['label']) === '') {
                         $errors[] = "{$label} contient une option sans code ou libellé valide.";
+
                         continue;
                     }
                     if (in_array($option['value'], $seenValues, true)) {
                         $errors[] = "{$label} contient plusieurs options avec le même code « {$option['value']} ».";
+
                         continue;
                     }
                     $seenValues[] = $option['value'];
@@ -229,6 +235,7 @@ class ValidateBusinessDomainVersion
             }
             if ($category === null) {
                 $errors[] = "L'association de caractéristique ID {$assignment->id} référence une catégorie absente.";
+
                 continue;
             }
             if (! $category->is_assignable) {
@@ -238,10 +245,12 @@ class ValidateBusinessDomainVersion
             $attribute = $attributes->get((int) $assignment->attribute_template_id);
             if ($attribute === null) {
                 $errors[] = "L'association ID {$assignment->id} référence une caractéristique absente.";
+
                 continue;
             }
             if (! $attribute->is_active) {
                 $errors[] = "La catégorie « {$category->name} » est associée à la caractéristique inactive « {$attribute->name} ».";
+
                 continue;
             }
             if (! in_array($assignment->value_scope, [
@@ -249,6 +258,7 @@ class ValidateBusinessDomainVersion
                 CategoryAttributeTemplate::SCOPE_VARIANT,
             ], true)) {
                 $errors[] = "L'association ID {$assignment->id} possède un niveau d'application invalide.";
+
                 continue;
             }
             if ((int) $assignment->sort_order < 0) {

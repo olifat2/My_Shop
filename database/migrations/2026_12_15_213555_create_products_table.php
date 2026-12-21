@@ -43,7 +43,7 @@ return new class extends Migration
                 ['store_id', 'status', 'created_at'],
                 'idx_products_store_status_created'
             );
-            
+
             $table->index(
                 ['store_id', 'store_category_id', 'status'],
                 'idx_products_store_category_status'

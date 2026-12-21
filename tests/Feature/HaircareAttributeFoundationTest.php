@@ -11,8 +11,8 @@ use App\Services\BusinessDomains\PublishBusinessDomainVersion;
 use Database\Seeders\HaircareAttributeSeeder;
 use Database\Seeders\HaircareDomainSeeder;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 

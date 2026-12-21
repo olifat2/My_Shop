@@ -20,9 +20,7 @@ use Throwable;
 
 class UploadProductImage
 {
-    public function __construct(private readonly ProductImageManagerGuard $guard)
-    {
-    }
+    public function __construct(private readonly ProductImageManagerGuard $guard) {}
 
     /**
      * Store one private image for a product or one of its variants.

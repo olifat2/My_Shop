@@ -484,7 +484,7 @@ class StoreFoundationTest extends TestCase
         $manager = User::factory()->create();
         $store = $this->createStore($version, $manager, 'policy-store');
         $outsider = User::factory()->create();
-        $policy = new StorePolicy();
+        $policy = new StorePolicy;
 
         $this->assertTrue($policy->view($manager, $store));
         $this->assertFalse($policy->view($outsider, $store));
@@ -503,7 +503,7 @@ class StoreFoundationTest extends TestCase
         $store = $this->createStore($version, $manager, 'category-policy');
         $category = $store->categories()->firstOrFail();
         $outsider = User::factory()->create();
-        $policy = new StoreCategoryPolicy();
+        $policy = new StoreCategoryPolicy;
 
         $this->assertTrue($policy->viewAny($manager, $store));
         $this->assertTrue($policy->view($manager, $category));

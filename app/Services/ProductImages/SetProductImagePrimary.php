@@ -10,9 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class SetProductImagePrimary
 {
-    public function __construct(private readonly ProductImageManagerGuard $guard)
-    {
-    }
+    public function __construct(private readonly ProductImageManagerGuard $guard) {}
 
     public function handle(User $manager, ProductImage $image): ProductImage
     {

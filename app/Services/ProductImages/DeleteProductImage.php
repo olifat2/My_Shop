@@ -12,9 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 class DeleteProductImage
 {
-    public function __construct(private readonly ProductImageManagerGuard $guard)
-    {
-    }
+    public function __construct(private readonly ProductImageManagerGuard $guard) {}
 
     public function handle(User $manager, ProductImage $image): void
     {

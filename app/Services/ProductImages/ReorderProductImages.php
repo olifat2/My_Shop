@@ -13,9 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class ReorderProductImages
 {
-    public function __construct(private readonly ProductImageManagerGuard $guard)
-    {
-    }
+    public function __construct(private readonly ProductImageManagerGuard $guard) {}
 
     /**
      * The submitted list must contain every image in the selected group exactly
