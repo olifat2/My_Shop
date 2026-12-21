@@ -12,11 +12,5 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run(): void
-    {
-        [
-            HaircareAttributeSeeder::class,
-            HaircareDomainSeeder::class,
-        ];
-    }
+    public function run(): void {}
 }
