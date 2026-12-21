@@ -14,7 +14,8 @@
                 <span class="block text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">MyShop</span>
                 <span class="mt-1 block truncate text-base font-bold text-slate-900 sm:text-lg">{{ $store->name }}</span>
             </a>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+                <a href="{{ route('products.index') }}" class="rounded-xl px-2.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 sm:px-3">Catalogue</a>
                 <a href="{{ route('dashboard') }}" class="hidden rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 sm:inline-flex">Accueil</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

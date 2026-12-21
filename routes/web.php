@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProductCreationController;
 use App\Http\Controllers\StoreSelectionController;
 use App\Http\Middleware\EnsureActiveManagerStore;
@@ -30,6 +31,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(EnsureActiveManagerStore::class)->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+        Route::get('/products', [ProductCatalogController::class, 'index'])->name('products.index');
         Route::get('/products/create', [ProductCreationController::class, 'create'])
             ->name('products.create');
         Route::post('/products', [ProductCreationController::class, 'store'])
