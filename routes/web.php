@@ -4,6 +4,9 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProductCreationController;
+use App\Http\Controllers\ProductDetailController;
+use App\Http\Controllers\ProductImageDeliveryController;
+use App\Http\Controllers\ProductStatusController;
 use App\Http\Controllers\StoreSelectionController;
 use App\Http\Middleware\EnsureActiveManagerStore;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +39,17 @@ Route::middleware('auth')->group(function (): void {
             ->name('products.create');
         Route::post('/products', [ProductCreationController::class, 'store'])
             ->name('products.store');
+        Route::get('/products/{product}', [ProductDetailController::class, 'show'])
+            ->whereNumber('product')
+            ->name('products.show');
+        Route::get('/products/{product}/images/{image}', [ProductImageDeliveryController::class, 'show'])
+            ->whereNumber('product')
+            ->whereNumber('image')
+            ->name('products.images.show');
+
+        Route::patch('/products/{product}/status', [ProductStatusController::class, 'update'])
+            ->whereNumber('product')
+            ->name('products.status.update');
 
         Route::prefix('products/create')->name('products.create.')->group(function (): void {
             Route::get('/categories', [ProductCreationController::class, 'categories'])
