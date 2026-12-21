@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductCreationController;
 use App\Http\Controllers\StoreSelectionController;
 use App\Http\Middleware\EnsureActiveManagerStore;
 use Illuminate\Support\Facades\Auth;
@@ -28,5 +29,13 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware(EnsureActiveManagerStore::class)->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+        Route::prefix('products/create')->name('products.create.')->group(function (): void {
+            Route::get('/categories', [ProductCreationController::class, 'categories'])
+                ->name('categories');
+            Route::get('/categories/{category}/schema', [ProductCreationController::class, 'schema'])
+                ->whereNumber('category')
+                ->name('schema');
+        });
     });
 });
