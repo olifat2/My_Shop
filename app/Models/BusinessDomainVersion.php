@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
     'is_default_for_new_stores',
     'release_notes',
     'published_at',
+    'deprecation_reason',
+    'deprecated_at',
 ])]
 class BusinessDomainVersion extends Model
 {
@@ -26,17 +28,11 @@ class BusinessDomainVersion extends Model
 
     public const STATUS_DEPRECATED = 'deprecated';
 
-    /**
-     * One-time approval set by PublishBusinessDomainVersion after the
-     * validation service has passed inside the publication transaction.
-     */
     private bool $publicationValidationPassed = false;
 
-    /**
-     * Keep Eloquent's in-memory defaults aligned with the database defaults.
-     *
-     * @var array<string, mixed>
-     */
+    private bool $deprecationValidationPassed = false;
+
+    /** @var array<string, mixed> */
     protected $attributes = [
         'status' => self::STATUS_DRAFT,
         'is_default_for_new_stores' => false,
@@ -97,11 +93,25 @@ class BusinessDomainVersion extends Model
         return $approved;
     }
 
+    public function markDepreciationAsValidated(): void
+    {
+        $this->deprecationValidationPassed = true;
+    }
+
+    public function consumeDepreciationValidation(): bool
+    {
+        $approved = $this->deprecationValidationPassed;
+        $this->deprecationValidationPassed = false;
+
+        return $approved;
+    }
+
     protected function casts(): array
     {
         return [
             'is_default_for_new_stores' => 'boolean',
             'published_at' => 'immutable_datetime',
+            'deprecated_at' => 'immutable_datetime',
         ];
     }
 
@@ -118,9 +128,7 @@ class BusinessDomainVersion extends Model
                 && $version->getRawOriginal('status') === self::STATUS_DRAFT
                 && $version->status === self::STATUS_PUBLISHED
                 && ! $version->consumePublicationValidation()) {
-                $validation = app(
-                    ValidateBusinessDomainVersion::class
-                )->handle($version);
+                $validation = app(ValidateBusinessDomainVersion::class)->handle($version);
 
                 if (! $validation->isValid) {
                     throw ValidationException::withMessages([
@@ -148,6 +156,30 @@ class BusinessDomainVersion extends Model
             if ($version->status !== self::STATUS_DRAFT && $version->published_at === null) {
                 throw ValidationException::withMessages([
                     'published_at' => 'Une version publiée ou dépréciée doit avoir une date de publication.',
+                ]);
+            }
+
+            if ($version->status === self::STATUS_DEPRECATED) {
+                if (! is_string($version->deprecation_reason) || trim($version->deprecation_reason) === '') {
+                    throw ValidationException::withMessages([
+                        'deprecation_reason' => 'Le motif de dépréciation est obligatoire.',
+                    ]);
+                }
+
+                if ($version->deprecated_at === null) {
+                    throw ValidationException::withMessages([
+                        'deprecated_at' => 'La date de dépréciation est obligatoire.',
+                    ]);
+                }
+
+                if ($version->is_default_for_new_stores) {
+                    throw ValidationException::withMessages([
+                        'is_default_for_new_stores' => 'Une version dépréciée ne peut pas rester la version par défaut.',
+                    ]);
+                }
+            } elseif ($version->deprecation_reason !== null || $version->deprecated_at !== null) {
+                throw ValidationException::withMessages([
+                    'deprecation_reason' => 'Les informations de dépréciation ne sont autorisées que pour une version dépréciée.',
                 ]);
             }
 
@@ -187,20 +219,44 @@ class BusinessDomainVersion extends Model
             if ($originalStatus === self::STATUS_PUBLISHED) {
                 if ($version->isDirty(['business_domain_id', 'version', 'release_notes', 'published_at'])) {
                     throw ValidationException::withMessages([
-                        'version' => 'Le contenu d\'une version publiée est immuable.',
+                        'version' => 'Le contenu d’une version publiée est immuable.',
                     ]);
                 }
 
                 if (! in_array($version->status, [self::STATUS_PUBLISHED, self::STATUS_DEPRECATED], true)) {
                     throw ValidationException::withMessages([
-                        'status' => 'Une version publiée ne peut pas revenir à l\'état brouillon.',
+                        'status' => 'Une version publiée ne peut pas revenir à l’état brouillon.',
+                    ]);
+                }
+
+                if ($version->status === self::STATUS_DEPRECATED
+                    && ! $version->consumeDepreciationValidation()) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Une version publiée doit être dépréciée par le service dédié.',
+                    ]);
+                }
+
+                if ($version->status === self::STATUS_PUBLISHED
+                    && $version->isDirty(['deprecation_reason', 'deprecated_at'])) {
+                    throw ValidationException::withMessages([
+                        'deprecation_reason' => 'Une version publiée ne peut pas recevoir de motif de dépréciation avant sa dépréciation.',
                     ]);
                 }
             }
 
-            if ($originalStatus === self::STATUS_DEPRECATED && $version->status !== self::STATUS_DEPRECATED) {
+            if ($originalStatus === self::STATUS_DEPRECATED
+                && $version->isDirty([
+                    'business_domain_id',
+                    'version',
+                    'release_notes',
+                    'published_at',
+                    'deprecation_reason',
+                    'deprecated_at',
+                    'status',
+                    'is_default_for_new_stores',
+                ])) {
                 throw ValidationException::withMessages([
-                    'status' => 'Une version dépréciée ne peut pas être réactivée.',
+                    'status' => 'Les métadonnées d’une version dépréciée sont immuables.',
                 ]);
             }
         });

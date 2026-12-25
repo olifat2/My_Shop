@@ -5,7 +5,7 @@ namespace App\Console\Commands\BusinessDomains;
 use App\Models\BusinessDomain;
 use App\Models\BusinessDomainVersion;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class ListBusinessDomainVersionsCommand extends Command
 {
@@ -39,8 +39,6 @@ class ListBusinessDomainVersionsCommand extends Command
             $versionsQuery->where('business_domain_id', $domain->id);
         }
 
-        // L'ordre de création donne une chronologie fiable, sans supposer
-        // que les numéros de version sont toujours de simples entiers.
         $versions = $versionsQuery
             ->orderBy('business_domain_id')
             ->orderBy('created_at')
@@ -72,6 +70,8 @@ class ListBusinessDomainVersionsCommand extends Command
                 $status,
                 $version->is_default_for_new_stores ? 'Oui' : 'Non',
                 $version->published_at?->format('d/m/Y H:i') ?? '—',
+                $version->deprecated_at?->format('d/m/Y H:i') ?? '—',
+                $version->deprecation_reason !== null ? Str::limit($version->deprecation_reason, 70) : '—',
                 (string) $version->stores_count,
             ];
         })->all();
@@ -84,6 +84,8 @@ class ListBusinessDomainVersionsCommand extends Command
                 'Statut de la version',
                 'Par défaut',
                 'Publiée le',
+                'Dépréciée le',
+                'Motif de dépréciation',
                 'Boutiques liées',
             ],
             $rows,

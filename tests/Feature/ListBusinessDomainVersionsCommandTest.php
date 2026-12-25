@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BusinessDomain;
 use App\Models\BusinessDomainVersion;
+use App\Services\BusinessDomains\DeprecateBusinessDomainVersion;
 use App\Services\BusinessDomains\PublishBusinessDomainVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -18,15 +19,14 @@ class ListBusinessDomainVersionsCommandTest extends TestCase
 
         $published = $this->makeVersion($domain, '1.0.0');
         $this->addSelectableCategory($published, 'products-v1');
-        app(PublishBusinessDomainVersion::class)->handle($published, true);
+        $published = app(PublishBusinessDomainVersion::class)->handle($published, true);
 
         $draft = $this->makeVersion($domain, '1.1.0');
 
         $deprecated = $this->makeVersion($domain, '0.9.0');
         $this->addSelectableCategory($deprecated, 'products-v09');
         $deprecated = app(PublishBusinessDomainVersion::class)->handle($deprecated, false);
-        $deprecated->status = BusinessDomainVersion::STATUS_DEPRECATED;
-        $deprecated->save();
+        app(DeprecateBusinessDomainVersion::class)->handle($deprecated, 'Remplacée par 1.0.0.');
 
         $versionsBefore = BusinessDomainVersion::query()->count();
 
@@ -38,11 +38,11 @@ class ListBusinessDomainVersionsCommandTest extends TestCase
             ->expectsOutputToContain('Publiée')
             ->expectsOutputToContain('Brouillon')
             ->expectsOutputToContain('Dépréciée')
+            ->expectsOutputToContain('Remplacée par 1.0.0.')
             ->expectsOutputToContain('Oui')
             ->expectsOutputToContain('3 version(s)')
             ->assertExitCode(0);
 
-        // La commande est en lecture seule.
         $this->assertSame($versionsBefore, BusinessDomainVersion::query()->count());
         $this->assertSame(BusinessDomainVersion::STATUS_DRAFT, $draft->fresh()->status);
         $this->assertTrue($published->fresh()->is_default_for_new_stores);
